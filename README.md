@@ -1,6 +1,6 @@
 # AniList Metro
 
-AniList Metro is a browser-based anime and manga tracker with a Windows Phone and Zune-inspired interface. It uses the AniList GraphQL API and supports browsing without signing in.
+AniList Metro is a browser-based open-source anime and manga tracker with a Windows Phone and Zune-inspired interface. It uses the AniList GraphQL API and supports browsing without signing in.
 
 [Open the live demo](https://anilist-metro.netlify.app/)
 
