@@ -622,31 +622,87 @@
         .start-tile-editor-sub { color: var(--text-dim); font-size: .85rem; }
         .start-tile-options {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 8px;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            align-items: start;
+        }
+        .start-tile-options[aria-label="add new tiles"] {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--surface-hover);
+        }
+        .start-tile-option-card {
+            display: grid;
+            gap: 10px;
+            min-width: 0;
+            padding: 10px;
+            background: var(--bg);
+            border-left: 2px solid transparent;
+        }
+        .start-tile-option-card.is-added {
+            border-left-color: var(--accent);
         }
         .start-tile-option {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            display: block;
+            width: 100%;
             min-width: 0;
-            padding: 12px;
-            border: 2px solid transparent;
-            background: var(--surface-hover);
-            color: var(--text-main);
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
             text-align: left;
             cursor: pointer;
             font: inherit;
         }
-        .start-tile-option:hover,
-        .start-tile-option.is-added {
-            border-color: var(--accent);
+        .start-tile-option-preview-wrap {
+            display: grid;
+            place-items: center;
+            min-height: 132px;
+            padding: 10px;
+            background: var(--surface);
         }
-        .start-tile-option i { color: var(--accent); }
+        .start-tile-option-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-end;
+            gap: 5px;
+            max-width: 100%;
+            padding: 10px;
+            overflow: hidden;
+            color: #fff;
+            transition: width .22s var(--metro-easing), height .22s var(--metro-easing), background-color .22s var(--metro-easing);
+        }
+        .start-tile-option-preview.size-small { width: 64px; height: 64px; }
+        .start-tile-option-preview.size-medium { width: 88px; height: 88px; }
+        .start-tile-option-preview.size-wide { width: 136px; height: 64px; }
+        .start-tile-option-preview.size-large { width: 136px; height: 104px; }
+        .start-tile-option-preview i { font-size: 16px; color: currentColor; }
+        .start-tile-option-label {
+            display: -webkit-box;
+            overflow: hidden;
+            font-size: .78rem;
+            line-height: 1.1;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+        .start-tile-option:focus-visible .start-tile-option-preview {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        .start-tile-size-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--text-dim);
+            font-size: .78rem;
+        }
         .start-tile-size-select {
-            margin-left: auto;
-            min-width: 82px;
-            padding: 4px 6px;
+            min-width: 0;
+            width: 112px;
+            max-width: 60%;
+            padding: 6px 8px;
             background: var(--surface);
             color: var(--text-main);
             border: 1px solid var(--surface-hover);
@@ -896,13 +952,17 @@
             font-weight: 400;
             cursor: pointer;
             font-family: inherit;
-            transition: all 0.2s;
+            transition: background-color 0.22s var(--metro-easing), color 0.22s var(--metro-easing), border-color 0.22s var(--metro-easing), transform 0.22s var(--metro-easing), filter 0.22s var(--metro-easing);
         }
 
         .metro-btn:hover,
         .metro-btn:active {
             background: var(--accent);
             color: var(--accent-ink);
+        }
+
+        .metro-btn:active {
+            transform: scale(0.95);
         }
 
         .metro-btn.primary {
@@ -1733,7 +1793,7 @@
             z-index: 10001;
             padding: 40px;
             transform: translateX(100%);
-            transition: transform 0.3s var(--metro-easing);
+            transition: transform 0.4s var(--metro-easing);
             overflow-y: auto;
         }
 
@@ -1741,6 +1801,15 @@
             transform: translateX(0);
             opacity: 1;
             display: block;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         .metro-hub.hidden {
@@ -3547,458 +3616,6 @@
         }
         .metro-select-opt:hover { background: var(--accent); color: var(--accent-ink); }
 
-        /* =========================================
-           FLUENT 1 (WINDOWS 11) DESIGN SYSTEM
-           Authentic Fluent design overrides
-           ========================================= */
-        [data-ui="fluent"] {
-            --fluent-radius-xs: 4px;
-            --fluent-radius-sm: 6px;
-            --fluent-radius-md: 8px;
-            --fluent-radius-lg: 12px;
-            --fluent-radius-xl: 16px;
-            --fluent-radius-pill: 9999px;
-
-            --fluent-acrylic-bg: rgba(28, 28, 34, 0.78);
-            --fluent-acrylic-nav: rgba(18, 18, 22, 0.88);
-            --fluent-acrylic-card: rgba(36, 36, 44, 0.74);
-            --fluent-acrylic-modal: rgba(24, 24, 30, 0.94);
-
-            --fluent-border: rgba(255, 255, 255, 0.09);
-            --fluent-border-light: rgba(255, 255, 255, 0.16);
-            --fluent-border-hover: rgba(255, 255, 255, 0.26);
-
-            --fluent-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
-            --fluent-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.2);
-            --fluent-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.46), 0 2px 8px rgba(0, 0, 0, 0.26);
-            --fluent-shadow-flyout: 0 20px 50px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.35);
-
-            --fluent-font: 'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-
-        /* 1. Global Typography & Atmosphere in Fluent Mode */
-        [data-ui="fluent"] body,
-        [data-ui="fluent"] html {
-            font-family: var(--fluent-font) !important;
-            letter-spacing: -0.01em;
-        }
-        [data-ui="fluent"] .metro-huge-title {
-            font-family: var(--fluent-font) !important;
-            font-weight: 600 !important;
-            text-transform: none !important;
-            letter-spacing: -0.03em !important;
-        }
-        [data-ui="fluent"] .nav-item,
-        [data-ui="fluent"] .pivot-item,
-        [data-ui="fluent"] .settings-item-header,
-        [data-ui="fluent"] .settings-title,
-        [data-ui="fluent"] .button,
-        [data-ui="fluent"] .metro-btn,
-        [data-ui="fluent"] .status-btn,
-        [data-ui="fluent"] .mts-btn,
-        [data-ui="fluent"] .toggle-label,
-        [data-ui="fluent"] h1, [data-ui="fluent"] h2, [data-ui="fluent"] h3, [data-ui="fluent"] h4 {
-            text-transform: none !important;
-        }
-
-        /* 2. Tiles, Cards, Grid Items */
-        [data-ui="fluent"] .metro-tile-start,
-        [data-ui="fluent"] .tile,
-        [data-ui="fluent"] .metro-tile,
-        [data-ui="fluent"] .wide-info-tile,
-        [data-ui="fluent"] .user-stat-tile,
-        [data-ui="fluent"] .airing-tile,
-        [data-ui="fluent"] .browse-card,
-        [data-ui="fluent"] .char-card,
-        [data-ui="fluent"] .prog-item,
-        [data-ui="fluent"] .trending-tile,
-        [data-ui="fluent"] .inbox-item,
-        [data-ui="fluent"] .media-card,
-        [data-ui="fluent"] .calendar-day-cell {
-            border-radius: var(--fluent-radius-md) !important;
-            background: var(--fluent-acrylic-card) !important;
-            backdrop-filter: blur(20px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-            border: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, background-color 0.2s !important;
-        }
-
-        [data-ui="fluent"] .metro-tile-start:hover,
-        [data-ui="fluent"] .tile:hover,
-        [data-ui="fluent"] .metro-tile:hover,
-        [data-ui="fluent"] .wide-info-tile:hover,
-        [data-ui="fluent"] .user-stat-tile:hover,
-        [data-ui="fluent"] .airing-tile:hover,
-        [data-ui="fluent"] .browse-card:hover,
-        [data-ui="fluent"] .char-card:hover,
-        [data-ui="fluent"] .prog-item:hover,
-        [data-ui="fluent"] .trending-tile:hover,
-        [data-ui="fluent"] .inbox-item:hover {
-            transform: translateY(-3px) scale(1.01) !important;
-            box-shadow: var(--fluent-shadow-md) !important;
-            border-color: var(--fluent-border-hover) !important;
-            background: rgba(48, 48, 58, 0.84) !important;
-        }
-
-        [data-ui="fluent"] .metro-tile-start:active,
-        [data-ui="fluent"] .tile:active,
-        [data-ui="fluent"] .metro-tile:active,
-        [data-ui="fluent"] .browse-card:active {
-            transform: scale(0.98) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        /* 3. Panels & Subviews */
-        [data-ui="fluent"] .panel,
-        [data-ui="fluent"] .settings-item,
-        [data-ui="fluent"] .settings-subview,
-        [data-ui="fluent"] .metro-panel,
-        [data-ui="fluent"] .feed-item,
-        [data-ui="fluent"] .reply-box,
-        [data-ui="fluent"] .wallpaper-preview {
-            border-radius: var(--fluent-radius-lg) !important;
-            background: var(--fluent-acrylic-bg) !important;
-            backdrop-filter: blur(24px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-            border: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        /* 4. Interactive Buttons */
-        [data-ui="fluent"] .button,
-        [data-ui="fluent"] button.button,
-        [data-ui="fluent"] .metro-btn,
-        [data-ui="fluent"] .status-btn,
-        [data-ui="fluent"] .load-more-btn,
-        [data-ui="fluent"] .mts-btn,
-        [data-ui="fluent"] .btn-back,
-        [data-ui="fluent"] .btn-back-text,
-        [data-ui="fluent"] .wallpaper-button {
-            border-radius: var(--fluent-radius-sm) !important;
-            border: 1px solid var(--fluent-border) !important;
-            background: rgba(255, 255, 255, 0.06) !important;
-            backdrop-filter: blur(12px) !important;
-            -webkit-backdrop-filter: blur(12px) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-            font-weight: 500 !important;
-            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .button:hover,
-        [data-ui="fluent"] button.button:hover,
-        [data-ui="fluent"] .metro-btn:hover,
-        [data-ui="fluent"] .status-btn:hover,
-        [data-ui="fluent"] .load-more-btn:hover,
-        [data-ui="fluent"] .mts-btn:hover,
-        [data-ui="fluent"] .btn-back:hover,
-        [data-ui="fluent"] .btn-back-text:hover,
-        [data-ui="fluent"] .wallpaper-button:hover {
-            background: rgba(255, 255, 255, 0.12) !important;
-            border-color: var(--fluent-border-hover) !important;
-            transform: translateY(-1px) !important;
-            box-shadow: var(--fluent-shadow-md) !important;
-        }
-
-        [data-ui="fluent"] .button:active,
-        [data-ui="fluent"] button.button:active,
-        [data-ui="fluent"] .metro-btn:active,
-        [data-ui="fluent"] .status-btn:active,
-        [data-ui="fluent"] .mts-btn:active {
-            transform: scale(0.97) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        [data-ui="fluent"] .button.primary,
-        [data-ui="fluent"] .metro-btn.primary,
-        [data-ui="fluent"] .mts-btn.active {
-            background: var(--accent) !important;
-            color: var(--accent-ink) !important;
-            border-color: rgba(255, 255, 255, 0.25) !important;
-            box-shadow: 0 2px 10px rgba(var(--accent-rgb, 27, 161, 226), 0.45) !important;
-        }
-        [data-ui="fluent"] .button.primary:hover,
-        [data-ui="fluent"] .metro-btn.primary:hover {
-            filter: brightness(1.1);
-            box-shadow: 0 4px 16px rgba(var(--accent-rgb, 27, 161, 226), 0.6) !important;
-        }
-
-        /* 5. Inputs, Selects, and Dropdowns */
-        [data-ui="fluent"] input[type="text"],
-        [data-ui="fluent"] input[type="search"],
-        [data-ui="fluent"] input[type="password"],
-        [data-ui="fluent"] input[type="number"],
-        [data-ui="fluent"] textarea,
-        [data-ui="fluent"] select,
-        [data-ui="fluent"] .metro-input,
-        [data-ui="fluent"] .metro-select,
-        [data-ui="fluent"] .metro-select-btn {
-            border-radius: var(--fluent-radius-sm) !important;
-            background: rgba(24, 24, 28, 0.75) !important;
-            backdrop-filter: blur(16px) !important;
-            -webkit-backdrop-filter: blur(16px) !important;
-            border: 1px solid var(--fluent-border) !important;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.3) !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-            padding: 8px 14px !important;
-        }
-
-        [data-ui="fluent"] input:focus,
-        [data-ui="fluent"] textarea:focus,
-        [data-ui="fluent"] select:focus,
-        [data-ui="fluent"] .metro-input:focus,
-        [data-ui="fluent"] .metro-select:focus {
-            border-bottom: 2px solid var(--accent) !important;
-            border-color: var(--fluent-border-hover) !important;
-            box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 27, 161, 226), 0.25) !important;
-            outline: none !important;
-        }
-
-        /* 6. Filter Chips & Badges */
-        [data-ui="fluent"] .filter-chip,
-        [data-ui="fluent"] .genre-chip,
-        [data-ui="fluent"] .studio-chip,
-        [data-ui="fluent"] .badge,
-        [data-ui="fluent"] .status-chip {
-            border-radius: var(--fluent-radius-pill) !important;
-            background: rgba(255, 255, 255, 0.06) !important;
-            border: 1px solid var(--fluent-border) !important;
-            padding: 6px 14px !important;
-            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .filter-chip:hover,
-        [data-ui="fluent"] .genre-chip:hover,
-        [data-ui="fluent"] .studio-chip:hover {
-            background: rgba(255, 255, 255, 0.14) !important;
-            border-color: var(--fluent-border-hover) !important;
-            transform: translateY(-1px) !important;
-        }
-
-        [data-ui="fluent"] .filter-chip.active,
-        [data-ui="fluent"] .genre-chip.active,
-        [data-ui="fluent"] .studio-chip.active {
-            background: var(--accent) !important;
-            color: var(--accent-ink) !important;
-            border-color: var(--accent) !important;
-            box-shadow: 0 2px 8px rgba(var(--accent-rgb, 27, 161, 226), 0.4) !important;
-        }
-
-        /* 7. Fluent Toggle Buttons & Switches */
-        [data-ui="fluent"] .metro-toggle-btn,
-        [data-ui="fluent"] .toggle-track {
-            border-radius: var(--fluent-radius-pill) !important;
-            border: 1px solid var(--fluent-border) !important;
-            background: rgba(255, 255, 255, 0.16) !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .metro-toggle-btn::after,
-        [data-ui="fluent"] .toggle-track::after {
-            border-radius: 50% !important;
-            background: #ffffff !important;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .metro-toggle-btn.active,
-        [data-ui="fluent"] input:checked + .toggle-track {
-            background: var(--accent) !important;
-            border-color: var(--accent) !important;
-            box-shadow: 0 2px 8px rgba(var(--accent-rgb, 27, 161, 226), 0.4) !important;
-        }
-
-        /* 8. Top Navigation & Nav Items */
-        [data-ui="fluent"] #main-nav {
-            background: var(--fluent-acrylic-nav) !important;
-            backdrop-filter: blur(28px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-            border-bottom: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        [data-ui="fluent"] .nav-item {
-            border-radius: var(--fluent-radius-sm) !important;
-            padding: 8px 18px !important;
-            margin: 0 2px !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-            font-size: 1.15rem !important;
-        }
-
-        [data-ui="fluent"] .nav-item:hover {
-            background: rgba(255, 255, 255, 0.08) !important;
-            color: #ffffff !important;
-        }
-
-        [data-ui="fluent"] .nav-item.active {
-            color: #ffffff !important;
-            background: rgba(255, 255, 255, 0.12) !important;
-            box-shadow: inset 0 -2px 0 var(--accent) !important;
-        }
-
-        [data-ui="fluent"] #top-right-nav {
-            backdrop-filter: blur(20px) !important;
-            -webkit-backdrop-filter: blur(20px) !important;
-        }
-
-        /* 9. Section Navigation Arrows */
-        [data-ui="fluent"] #main-arrows button,
-        [data-ui="fluent"] .section-nav-arrow {
-            border-radius: 50% !important;
-            background: rgba(30, 30, 36, 0.8) !important;
-            backdrop-filter: blur(16px) !important;
-            -webkit-backdrop-filter: blur(16px) !important;
-            border: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-md) !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-        [data-ui="fluent"] #main-arrows button:hover,
-        [data-ui="fluent"] .section-nav-arrow:hover {
-            transform: scale(1.1) !important;
-            background: rgba(45, 45, 54, 0.95) !important;
-            border-color: var(--fluent-border-hover) !important;
-            box-shadow: var(--fluent-shadow-lg) !important;
-        }
-
-        /* 10. Detail View & Flyouts & Modals */
-        [data-ui="fluent"] #detail-panel,
-        [data-ui="fluent"] .detail-panel,
-        [data-ui="fluent"] #media-editor-overlay,
-        [data-ui="fluent"] #bulk-edit-modal-content,
-        [data-ui="fluent"] .dropdown-content,
-        [data-ui="fluent"] .metro-select-dropdown,
-        [data-ui="fluent"] #video-subview {
-            border-radius: var(--fluent-radius-xl) !important;
-            background: var(--fluent-acrylic-modal) !important;
-            backdrop-filter: blur(36px) saturate(190%) !important;
-            -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
-            border: 1px solid var(--fluent-border-light) !important;
-            box-shadow: var(--fluent-shadow-flyout) !important;
-        }
-
-        [data-ui="fluent"] .detail-close,
-        [data-ui="fluent"] .editor-close {
-            border-radius: 50% !important;
-            background: rgba(255, 255, 255, 0.08) !important;
-            width: 40px !important;
-            height: 40px !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            transition: all 0.18s !important;
-        }
-        [data-ui="fluent"] .detail-close:hover,
-        [data-ui="fluent"] .editor-close:hover {
-            background: rgba(255, 255, 255, 0.18) !important;
-            transform: rotate(90deg) !important;
-        }
-
-        /* 11. Posters & Media Images */
-        [data-ui="fluent"] .anime-poster,
-        [data-ui="fluent"] .poster-img,
-        [data-ui="fluent"] .char-card img,
-        [data-ui="fluent"] .tile img,
-        [data-ui="fluent"] .detail-cover {
-            border-radius: var(--fluent-radius-sm) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        /* 12. Progress Bars */
-        [data-ui="fluent"] .progress-bar,
-        [data-ui="fluent"] .prog-bar-fill,
-        [data-ui="fluent"] .volume-bar {
-            border-radius: var(--fluent-radius-xs) !important;
-        }
-
-        /* 13. Mobile Bottom Navigation */
-        [data-ui="fluent"] .mobile-bottom-nav {
-            background: var(--fluent-acrylic-nav) !important;
-            backdrop-filter: blur(28px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-            border-top: 1px solid var(--fluent-border) !important;
-        }
-        [data-ui="fluent"] .mobile-bottom-nav .button {
-            border-radius: var(--fluent-radius-pill) !important;
-        }
-
-        /* 14. Smooth Fluent Scrollbars */
-        [data-ui="fluent"] ::-webkit-scrollbar-thumb {
-            border-radius: var(--fluent-radius-pill) !important;
-            background: rgba(255, 255, 255, 0.22) !important;
-            border: 2px solid transparent !important;
-            background-clip: padding-box !important;
-        }
-        [data-ui="fluent"] ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.38) !important;
-        }
-
-        /* Keep Fluent mode coherent while leaving Metro mode untouched. */
-        [data-ui="fluent"] body { background:#101319 !important; }
-        [data-ui="fluent"] .header-section { padding-top:110px; padding-left:36px; padding-right:36px; }
-        [data-ui="fluent"] .metro-huge-title { font-size:clamp(2.5rem,5vw,4.5rem); line-height:1; margin-bottom:24px; }
-        [data-ui="fluent"] .zune-hero-bg { top:8px; left:24px; width:calc(100vw - 48px); opacity:.48; font-size:clamp(70px,14vw,130px); }
-        [data-ui="fluent"] .zune-hero-track { animation-duration:140s; }
-        [data-ui="fluent"] .xbox-nav { top:0; left:0; right:0; width:100%; min-height:64px; padding:0 250px 0 24px; gap:4px; align-items:center; transform:none !important; transition:none; background:rgba(22,25,31,.94); border-bottom:1px solid var(--fluent-border); box-shadow:var(--fluent-shadow-sm); }
-        [data-ui="fluent"] .xbox-nav .nav-item { padding:10px 14px !important; margin:0 !important; font-size:14px !important; font-weight:500; border-radius:6px !important; }
-        [data-ui="fluent"] #top-right-nav { top:8px; right:20px; border:1px solid var(--fluent-border); border-radius:8px; background:rgba(30,34,42,.92); box-shadow:var(--fluent-shadow-sm); }
-        [data-ui="fluent"] .metro-btn, [data-ui="fluent"] .mts-btn, [data-ui="fluent"] .metro-select-btn, [data-ui="fluent"] .library-sidebar input, [data-ui="fluent"] .library-sidebar select { border-radius:6px !important; font-size:14px; }
-        [data-ui="fluent"] .metro-tile-start, [data-ui="fluent"] .tile, [data-ui="fluent"] .metro-tile, [data-ui="fluent"] .wide-info-tile, [data-ui="fluent"] .user-stat-tile, [data-ui="fluent"] .airing-tile, [data-ui="fluent"] .browse-card, [data-ui="fluent"] .char-card, [data-ui="fluent"] .prog-item, [data-ui="fluent"] .trending-tile, [data-ui="fluent"] .inbox-item, [data-ui="fluent"] .media-card, [data-ui="fluent"] .calendar-day-cell { background:rgba(34,38,46,.96) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
-        [data-ui="fluent"] .metro-select-dropdown { border:1px solid var(--fluent-border-light) !important; border-radius:0 0 8px 8px !important; overflow:hidden; }
-        [data-ui="fluent"] .metro-select-opt { padding:10px 12px; }
-        [data-ui="fluent"] .metro-select-opt.selected, [data-ui="fluent"] .metro-select-opt:hover { background:var(--accent); color:var(--accent-ink); }
-        [data-ui="fluent"] .library-group { border-color:var(--fluent-border); }
-        [data-ui="fluent"] .library-group summary { font-size:18px; font-weight:600; }
-        [data-ui="fluent"] .login-required-card, [data-ui="fluent"] .library-manager-dialog { border-radius:12px; box-shadow:var(--fluent-shadow-flyout); }
-        @media (max-width:900px) { [data-ui="fluent"] .header-section { padding:96px 20px 90px; } [data-ui="fluent"] .xbox-nav { display:none !important; } }
-
-        /* Light theme keeps Fluent surfaces light while retaining its dark navigation bar. */
-        [data-theme="light"][data-ui="fluent"] {
-            --fluent-acrylic-bg: rgba(255,255,255,.9);
-            --fluent-acrylic-card: rgba(255,255,255,.94);
-            --fluent-acrylic-modal: rgba(255,255,255,.98);
-            --fluent-border: rgba(15,23,42,.12);
-            --fluent-border-light: rgba(15,23,42,.18);
-            --fluent-border-hover: rgba(15,23,42,.28);
-            --fluent-shadow-sm: 0 2px 8px rgba(15,23,42,.08);
-            --fluent-shadow-md: 0 6px 20px rgba(15,23,42,.12), 0 1px 4px rgba(15,23,42,.08);
-            --fluent-shadow-lg: 0 12px 32px rgba(15,23,42,.16), 0 2px 8px rgba(15,23,42,.1);
-            --fluent-shadow-flyout: 0 20px 50px rgba(15,23,42,.18), 0 4px 16px rgba(15,23,42,.1);
-        }
-        [data-theme="light"][data-ui="fluent"] body { background:#f3f5f8 !important; }
-        [data-theme="light"][data-ui="fluent"] .metro-tile-start { background:var(--accent) !important; color:var(--accent-ink) !important; }
-        [data-theme="light"][data-ui="fluent"] .tile,
-        [data-theme="light"][data-ui="fluent"] .metro-tile,
-        [data-theme="light"][data-ui="fluent"] .wide-info-tile,
-        [data-theme="light"][data-ui="fluent"] .user-stat-tile,
-        [data-theme="light"][data-ui="fluent"] .browse-card,
-        [data-theme="light"][data-ui="fluent"] .char-card,
-        [data-theme="light"][data-ui="fluent"] .prog-item,
-        [data-theme="light"][data-ui="fluent"] .inbox-item,
-        [data-theme="light"][data-ui="fluent"] .media-card,
-        [data-theme="light"][data-ui="fluent"] .calendar-day-cell {
-            background:var(--fluent-acrylic-card) !important;
-            color:var(--text-main) !important;
-        }
-        [data-theme="light"][data-ui="fluent"] input,
-        [data-theme="light"][data-ui="fluent"] textarea,
-        [data-theme="light"][data-ui="fluent"] select,
-        [data-theme="light"][data-ui="fluent"] .metro-select-btn {
-            background:#fff !important;
-            color:var(--text-main) !important;
-            border-color:var(--fluent-border) !important;
-            border-bottom-color:var(--fluent-border-hover) !important;
-        }
-        [data-theme="light"][data-ui="fluent"] #main-arrows button,
-        [data-theme="light"][data-ui="fluent"] .section-nav-arrow { color:#fff !important; }
-        [data-theme="light"][data-ui="fluent"] .nav-item,
-        [data-theme="light"][data-ui="fluent"] .mobile-nav-item { color:rgba(255,255,255,.78) !important; }
-        [data-theme="light"][data-ui="fluent"] .nav-item.active,
-        [data-theme="light"][data-ui="fluent"] .mobile-nav-item.active { color:#fff !important; }
-        [data-theme="light"][data-ui="fluent"] .mobile-nav-item.active { box-shadow:inset 0 -2px 0 var(--accent) !important; }
-        [data-theme="light"][data-ui="fluent"] .quick-search-container > i { color:#fff !important; }
-
         /* Browse page tiles */
         .browse-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -4462,6 +4079,11 @@
             color: #808080 !important;
         }
 
+        .nav-arrow-btn,
+        .home-btn {
+            border-radius: 50% !important;
+        }
+
         @media (max-width: 768px) {
             .xbox-nav {
                 display: flex !important;
@@ -4489,4 +4111,13 @@
         .start-screen-grid {
             grid-auto-flow: dense;
             align-content: start;
+        }
+
+        /* Keep every loaded Metro component inside the project's flat visual system. */
+        *,
+        *::before,
+        *::after {
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
         }

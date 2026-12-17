@@ -21,27 +21,79 @@
     const read = key => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; } };
     const grid = () => document.querySelector('.start-screen-grid');
     const isEditing = () => grid()?.classList.contains('reordering') === true;
+    const sizeNames = ['small', 'medium', 'wide', 'large'];
+    const currentSize = name => {
+        const saved = read(sizeKey)[name];
+        if (sizeNames.includes(saved)) return saved;
+        const tile = document.querySelector(`.metro-tile-start[data-live-tile="${CSS.escape(name)}"]`);
+        const tileSize = sizeNames.find(size => tile?.classList.contains(size));
+        if (tileSize) return tileSize;
+        const definition = optionalTiles[name] || defaultTiles[name];
+        return definition?.className.split(' ').find(size => sizeNames.includes(size)) || 'medium';
+    };
+    const updateSizePreview = (name, size = currentSize(name)) => {
+        const option = document.querySelector(`.start-tile-option[data-tile-option="${CSS.escape(name)}"]`);
+        const preview = option?.querySelector('.start-tile-option-preview');
+        const select = option?.parentElement?.querySelector('.start-tile-size-select');
+        if (!preview) return;
+        preview.classList.remove(...sizeNames.map(value => `size-${value}`));
+        preview.classList.add(`size-${size}`);
+        if (select) select.value = size;
+    };
     const setOptionState = (name, enabled) => {
         const option = document.querySelector(`.start-tile-option[data-tile-option="${CSS.escape(name)}"]`);
         if (!option) return;
         option.classList.toggle('is-added', enabled);
+        option.parentElement?.classList.toggle('is-added', enabled);
         option.setAttribute('aria-pressed', String(enabled));
         const definition = optionalTiles[name] || defaultTiles[name];
-        if (definition) option.querySelector('span').textContent = enabled ? `remove ${definition.label}` : `add ${definition.label}`;
+        const label = option.querySelector('.start-tile-option-label');
+        if (definition && label) label.textContent = enabled ? definition.label : `add ${definition.label}`;
     };
     const renderSizeControl = name => {
         const option = document.querySelector(`.start-tile-option[data-tile-option="${CSS.escape(name)}"]`);
-        if (!option || option.querySelector('.start-tile-size-select')) return;
+        if (!option) return;
+        let card = option.parentElement;
+        if (!card?.classList.contains('start-tile-option-card')) {
+            card = document.createElement('div');
+            card.className = 'start-tile-option-card';
+            option.parentNode.insertBefore(card, option);
+            card.appendChild(option);
+        }
+        if (card.querySelector('.start-tile-size-select')) {
+            updateSizePreview(name);
+            return;
+        }
+        option.setAttribute('aria-pressed', option.classList.contains('is-added') ? 'true' : 'false');
+        const icon = option.querySelector('i');
+        const label = option.querySelector('span');
+        if (label) label.classList.add('start-tile-option-label');
+        const preview = document.createElement('span');
+        preview.className = 'start-tile-option-preview-wrap';
+        const tile = document.createElement('span');
+        tile.className = 'start-tile-option-preview';
+        const definition = optionalTiles[name] || defaultTiles[name];
+        tile.style.backgroundColor = definition?.color || 'var(--accent)';
+        if (icon) tile.appendChild(icon);
+        if (label) tile.appendChild(label);
+        preview.appendChild(tile);
+        option.replaceChildren(preview);
         const select = document.createElement('select');
         select.className = 'start-tile-size-select';
         select.setAttribute('aria-label', `${name} tile size`);
         select.innerHTML = '<option value="small">small</option><option value="medium">normal</option><option value="wide">wide</option><option value="large">large</option>';
+        const sizeControl = document.createElement('label');
+        sizeControl.className = 'start-tile-size-control';
+        const sizeLabel = document.createElement('span');
+        sizeLabel.textContent = 'tile size';
+        sizeControl.append(sizeLabel, select);
         select.addEventListener('click', event => event.stopPropagation());
         select.addEventListener('change', event => {
             event.stopPropagation();
             window.setStartTileSize(name, event.target.value);
         });
-        option.appendChild(select);
+        card.appendChild(sizeControl);
+        updateSizePreview(name);
     }; // renderSizeControl
     const renderSizeControls = () => [...Object.keys(defaultTiles), ...Object.keys(optionalTiles)].forEach(renderSizeControl);
     const createTile = name => {
@@ -64,14 +116,13 @@
     };
     const removeTile = name => document.querySelector(`.metro-tile-start[data-live-tile="${CSS.escape(name)}"]`)?.remove();
     window.setStartTileSize = (name, size) => {
-        if (!['small','medium','wide','large'].includes(size)) return;
+        if (!sizeNames.includes(size)) return;
         const tile = document.querySelector(`.metro-tile-start[data-live-tile="${CSS.escape(name)}"]`);
         const values = read(sizeKey); values[name] = size; localStorage.setItem(sizeKey, JSON.stringify(values));
         if (tile) {
             tile.classList.remove('small','medium','wide','large'); tile.classList.add(size);
         }
-        const select = document.querySelector(`.start-tile-option[data-tile-option="${CSS.escape(name)}"] .start-tile-size-select`);
-        if (select) select.value = size;
+        updateSizePreview(name, size);
     };
     window.setOptionalStartTile = (name, enabled) => {
         if (!optionalTiles[name]) return;

@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AniList Metro Beta</title>
     <link rel="stylesheet" href="https://cdn.metroui.org.ua/v4/css/metro-all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -851,13 +851,17 @@
             font-weight: 400;
             cursor: pointer;
             font-family: inherit;
-            transition: all 0.2s;
+            transition: background-color 0.22s var(--metro-easing), color 0.22s var(--metro-easing), border-color 0.22s var(--metro-easing), transform 0.22s var(--metro-easing), filter 0.22s var(--metro-easing);
         }
 
         .metro-btn:hover,
         .metro-btn:active {
             background: var(--accent);
             color: var(--accent-ink);
+        }
+
+        .metro-btn:active {
+            transform: scale(0.95);
         }
 
         .metro-btn.primary {
@@ -1684,7 +1688,7 @@
             z-index: 10001;
             padding: 40px;
             transform: translateX(100%);
-            transition: transform 0.3s var(--metro-easing);
+            transition: transform 0.4s var(--metro-easing);
             overflow-y: auto;
         }
 
@@ -1692,6 +1696,15 @@
             transform: translateX(0);
             opacity: 1;
             display: block;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         .metro-hub.hidden {
@@ -2769,6 +2782,11 @@
             padding: 10px 0;
         }
 
+        .wp-setting-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+        }
+
         .wp-setting-item:active {
             transform: scale(0.98);
             background: var(--surface-hover);
@@ -3511,458 +3529,6 @@
         }
         .metro-select-opt:hover { background: var(--accent); color: var(--accent-ink); }
 
-        /* =========================================
-           FLUENT 1 (WINDOWS 11) DESIGN SYSTEM
-           Authentic Fluent design overrides
-           ========================================= */
-        [data-ui="fluent"] {
-            --fluent-radius-xs: 4px;
-            --fluent-radius-sm: 6px;
-            --fluent-radius-md: 8px;
-            --fluent-radius-lg: 12px;
-            --fluent-radius-xl: 16px;
-            --fluent-radius-pill: 9999px;
-
-            --fluent-acrylic-bg: rgba(28, 28, 34, 0.78);
-            --fluent-acrylic-nav: rgba(18, 18, 22, 0.88);
-            --fluent-acrylic-card: rgba(36, 36, 44, 0.74);
-            --fluent-acrylic-modal: rgba(24, 24, 30, 0.94);
-
-            --fluent-border: rgba(255, 255, 255, 0.09);
-            --fluent-border-light: rgba(255, 255, 255, 0.16);
-            --fluent-border-hover: rgba(255, 255, 255, 0.26);
-
-            --fluent-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
-            --fluent-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.2);
-            --fluent-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.46), 0 2px 8px rgba(0, 0, 0, 0.26);
-            --fluent-shadow-flyout: 0 20px 50px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.35);
-
-            --fluent-font: 'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-
-        /* 1. Global Typography & Atmosphere in Fluent Mode */
-        [data-ui="fluent"] body,
-        [data-ui="fluent"] html {
-            font-family: var(--fluent-font) !important;
-            letter-spacing: -0.01em;
-        }
-        [data-ui="fluent"] .metro-huge-title {
-            font-family: var(--fluent-font) !important;
-            font-weight: 600 !important;
-            text-transform: none !important;
-            letter-spacing: -0.03em !important;
-        }
-        [data-ui="fluent"] .nav-item,
-        [data-ui="fluent"] .pivot-item,
-        [data-ui="fluent"] .settings-item-header,
-        [data-ui="fluent"] .settings-title,
-        [data-ui="fluent"] .button,
-        [data-ui="fluent"] .metro-btn,
-        [data-ui="fluent"] .status-btn,
-        [data-ui="fluent"] .mts-btn,
-        [data-ui="fluent"] .toggle-label,
-        [data-ui="fluent"] h1, [data-ui="fluent"] h2, [data-ui="fluent"] h3, [data-ui="fluent"] h4 {
-            text-transform: none !important;
-        }
-
-        /* 2. Tiles, Cards, Grid Items */
-        [data-ui="fluent"] .metro-tile-start,
-        [data-ui="fluent"] .tile,
-        [data-ui="fluent"] .metro-tile,
-        [data-ui="fluent"] .wide-info-tile,
-        [data-ui="fluent"] .user-stat-tile,
-        [data-ui="fluent"] .airing-tile,
-        [data-ui="fluent"] .browse-card,
-        [data-ui="fluent"] .char-card,
-        [data-ui="fluent"] .prog-item,
-        [data-ui="fluent"] .trending-tile,
-        [data-ui="fluent"] .inbox-item,
-        [data-ui="fluent"] .media-card,
-        [data-ui="fluent"] .calendar-day-cell {
-            border-radius: var(--fluent-radius-md) !important;
-            background: var(--fluent-acrylic-card) !important;
-            backdrop-filter: blur(20px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-            border: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, background-color 0.2s !important;
-        }
-
-        [data-ui="fluent"] .metro-tile-start:hover,
-        [data-ui="fluent"] .tile:hover,
-        [data-ui="fluent"] .metro-tile:hover,
-        [data-ui="fluent"] .wide-info-tile:hover,
-        [data-ui="fluent"] .user-stat-tile:hover,
-        [data-ui="fluent"] .airing-tile:hover,
-        [data-ui="fluent"] .browse-card:hover,
-        [data-ui="fluent"] .char-card:hover,
-        [data-ui="fluent"] .prog-item:hover,
-        [data-ui="fluent"] .trending-tile:hover,
-        [data-ui="fluent"] .inbox-item:hover {
-            transform: translateY(-3px) scale(1.01) !important;
-            box-shadow: var(--fluent-shadow-md) !important;
-            border-color: var(--fluent-border-hover) !important;
-            background: rgba(48, 48, 58, 0.84) !important;
-        }
-
-        [data-ui="fluent"] .metro-tile-start:active,
-        [data-ui="fluent"] .tile:active,
-        [data-ui="fluent"] .metro-tile:active,
-        [data-ui="fluent"] .browse-card:active {
-            transform: scale(0.98) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        /* 3. Panels & Subviews */
-        [data-ui="fluent"] .panel,
-        [data-ui="fluent"] .settings-item,
-        [data-ui="fluent"] .settings-subview,
-        [data-ui="fluent"] .metro-panel,
-        [data-ui="fluent"] .feed-item,
-        [data-ui="fluent"] .reply-box,
-        [data-ui="fluent"] .wallpaper-preview {
-            border-radius: var(--fluent-radius-lg) !important;
-            background: var(--fluent-acrylic-bg) !important;
-            backdrop-filter: blur(24px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-            border: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        /* 4. Interactive Buttons */
-        [data-ui="fluent"] .button,
-        [data-ui="fluent"] button.button,
-        [data-ui="fluent"] .metro-btn,
-        [data-ui="fluent"] .status-btn,
-        [data-ui="fluent"] .load-more-btn,
-        [data-ui="fluent"] .mts-btn,
-        [data-ui="fluent"] .btn-back,
-        [data-ui="fluent"] .btn-back-text,
-        [data-ui="fluent"] .wallpaper-button {
-            border-radius: var(--fluent-radius-sm) !important;
-            border: 1px solid var(--fluent-border) !important;
-            background: rgba(255, 255, 255, 0.06) !important;
-            backdrop-filter: blur(12px) !important;
-            -webkit-backdrop-filter: blur(12px) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-            font-weight: 500 !important;
-            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .button:hover,
-        [data-ui="fluent"] button.button:hover,
-        [data-ui="fluent"] .metro-btn:hover,
-        [data-ui="fluent"] .status-btn:hover,
-        [data-ui="fluent"] .load-more-btn:hover,
-        [data-ui="fluent"] .mts-btn:hover,
-        [data-ui="fluent"] .btn-back:hover,
-        [data-ui="fluent"] .btn-back-text:hover,
-        [data-ui="fluent"] .wallpaper-button:hover {
-            background: rgba(255, 255, 255, 0.12) !important;
-            border-color: var(--fluent-border-hover) !important;
-            transform: translateY(-1px) !important;
-            box-shadow: var(--fluent-shadow-md) !important;
-        }
-
-        [data-ui="fluent"] .button:active,
-        [data-ui="fluent"] button.button:active,
-        [data-ui="fluent"] .metro-btn:active,
-        [data-ui="fluent"] .status-btn:active,
-        [data-ui="fluent"] .mts-btn:active {
-            transform: scale(0.97) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        [data-ui="fluent"] .button.primary,
-        [data-ui="fluent"] .metro-btn.primary,
-        [data-ui="fluent"] .mts-btn.active {
-            background: var(--accent) !important;
-            color: var(--accent-ink) !important;
-            border-color: rgba(255, 255, 255, 0.25) !important;
-            box-shadow: 0 2px 10px rgba(var(--accent-rgb, 27, 161, 226), 0.45) !important;
-        }
-        [data-ui="fluent"] .button.primary:hover,
-        [data-ui="fluent"] .metro-btn.primary:hover {
-            filter: brightness(1.1);
-            box-shadow: 0 4px 16px rgba(var(--accent-rgb, 27, 161, 226), 0.6) !important;
-        }
-
-        /* 5. Inputs, Selects, and Dropdowns */
-        [data-ui="fluent"] input[type="text"],
-        [data-ui="fluent"] input[type="search"],
-        [data-ui="fluent"] input[type="password"],
-        [data-ui="fluent"] input[type="number"],
-        [data-ui="fluent"] textarea,
-        [data-ui="fluent"] select,
-        [data-ui="fluent"] .metro-input,
-        [data-ui="fluent"] .metro-select,
-        [data-ui="fluent"] .metro-select-btn {
-            border-radius: var(--fluent-radius-sm) !important;
-            background: rgba(24, 24, 28, 0.75) !important;
-            backdrop-filter: blur(16px) !important;
-            -webkit-backdrop-filter: blur(16px) !important;
-            border: 1px solid var(--fluent-border) !important;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.3) !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-            padding: 8px 14px !important;
-        }
-
-        [data-ui="fluent"] input:focus,
-        [data-ui="fluent"] textarea:focus,
-        [data-ui="fluent"] select:focus,
-        [data-ui="fluent"] .metro-input:focus,
-        [data-ui="fluent"] .metro-select:focus {
-            border-bottom: 2px solid var(--accent) !important;
-            border-color: var(--fluent-border-hover) !important;
-            box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 27, 161, 226), 0.25) !important;
-            outline: none !important;
-        }
-
-        /* 6. Filter Chips & Badges */
-        [data-ui="fluent"] .filter-chip,
-        [data-ui="fluent"] .genre-chip,
-        [data-ui="fluent"] .studio-chip,
-        [data-ui="fluent"] .badge,
-        [data-ui="fluent"] .status-chip {
-            border-radius: var(--fluent-radius-pill) !important;
-            background: rgba(255, 255, 255, 0.06) !important;
-            border: 1px solid var(--fluent-border) !important;
-            padding: 6px 14px !important;
-            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .filter-chip:hover,
-        [data-ui="fluent"] .genre-chip:hover,
-        [data-ui="fluent"] .studio-chip:hover {
-            background: rgba(255, 255, 255, 0.14) !important;
-            border-color: var(--fluent-border-hover) !important;
-            transform: translateY(-1px) !important;
-        }
-
-        [data-ui="fluent"] .filter-chip.active,
-        [data-ui="fluent"] .genre-chip.active,
-        [data-ui="fluent"] .studio-chip.active {
-            background: var(--accent) !important;
-            color: var(--accent-ink) !important;
-            border-color: var(--accent) !important;
-            box-shadow: 0 2px 8px rgba(var(--accent-rgb, 27, 161, 226), 0.4) !important;
-        }
-
-        /* 7. Fluent Toggle Buttons & Switches */
-        [data-ui="fluent"] .metro-toggle-btn,
-        [data-ui="fluent"] .toggle-track {
-            border-radius: var(--fluent-radius-pill) !important;
-            border: 1px solid var(--fluent-border) !important;
-            background: rgba(255, 255, 255, 0.16) !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .metro-toggle-btn::after,
-        [data-ui="fluent"] .toggle-track::after {
-            border-radius: 50% !important;
-            background: #ffffff !important;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-
-        [data-ui="fluent"] .metro-toggle-btn.active,
-        [data-ui="fluent"] input:checked + .toggle-track {
-            background: var(--accent) !important;
-            border-color: var(--accent) !important;
-            box-shadow: 0 2px 8px rgba(var(--accent-rgb, 27, 161, 226), 0.4) !important;
-        }
-
-        /* 8. Top Navigation & Nav Items */
-        [data-ui="fluent"] #main-nav {
-            background: var(--fluent-acrylic-nav) !important;
-            backdrop-filter: blur(28px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-            border-bottom: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        [data-ui="fluent"] .nav-item {
-            border-radius: var(--fluent-radius-sm) !important;
-            padding: 8px 18px !important;
-            margin: 0 2px !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-            font-size: 1.15rem !important;
-        }
-
-        [data-ui="fluent"] .nav-item:hover {
-            background: rgba(255, 255, 255, 0.08) !important;
-            color: #ffffff !important;
-        }
-
-        [data-ui="fluent"] .nav-item.active {
-            color: #ffffff !important;
-            background: rgba(255, 255, 255, 0.12) !important;
-            box-shadow: inset 0 -2px 0 var(--accent) !important;
-        }
-
-        [data-ui="fluent"] #top-right-nav {
-            backdrop-filter: blur(20px) !important;
-            -webkit-backdrop-filter: blur(20px) !important;
-        }
-
-        /* 9. Section Navigation Arrows */
-        [data-ui="fluent"] #main-arrows button,
-        [data-ui="fluent"] .section-nav-arrow {
-            border-radius: 50% !important;
-            background: rgba(30, 30, 36, 0.8) !important;
-            backdrop-filter: blur(16px) !important;
-            -webkit-backdrop-filter: blur(16px) !important;
-            border: 1px solid var(--fluent-border) !important;
-            box-shadow: var(--fluent-shadow-md) !important;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        }
-        [data-ui="fluent"] #main-arrows button:hover,
-        [data-ui="fluent"] .section-nav-arrow:hover {
-            transform: scale(1.1) !important;
-            background: rgba(45, 45, 54, 0.95) !important;
-            border-color: var(--fluent-border-hover) !important;
-            box-shadow: var(--fluent-shadow-lg) !important;
-        }
-
-        /* 10. Detail View & Flyouts & Modals */
-        [data-ui="fluent"] #detail-panel,
-        [data-ui="fluent"] .detail-panel,
-        [data-ui="fluent"] #media-editor-overlay,
-        [data-ui="fluent"] #bulk-edit-modal-content,
-        [data-ui="fluent"] .dropdown-content,
-        [data-ui="fluent"] .metro-select-dropdown,
-        [data-ui="fluent"] #video-subview {
-            border-radius: var(--fluent-radius-xl) !important;
-            background: var(--fluent-acrylic-modal) !important;
-            backdrop-filter: blur(36px) saturate(190%) !important;
-            -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
-            border: 1px solid var(--fluent-border-light) !important;
-            box-shadow: var(--fluent-shadow-flyout) !important;
-        }
-
-        [data-ui="fluent"] .detail-close,
-        [data-ui="fluent"] .editor-close {
-            border-radius: 50% !important;
-            background: rgba(255, 255, 255, 0.08) !important;
-            width: 40px !important;
-            height: 40px !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            transition: all 0.18s !important;
-        }
-        [data-ui="fluent"] .detail-close:hover,
-        [data-ui="fluent"] .editor-close:hover {
-            background: rgba(255, 255, 255, 0.18) !important;
-            transform: rotate(90deg) !important;
-        }
-
-        /* 11. Posters & Media Images */
-        [data-ui="fluent"] .anime-poster,
-        [data-ui="fluent"] .poster-img,
-        [data-ui="fluent"] .char-card img,
-        [data-ui="fluent"] .tile img,
-        [data-ui="fluent"] .detail-cover {
-            border-radius: var(--fluent-radius-sm) !important;
-            box-shadow: var(--fluent-shadow-sm) !important;
-        }
-
-        /* 12. Progress Bars */
-        [data-ui="fluent"] .progress-bar,
-        [data-ui="fluent"] .prog-bar-fill,
-        [data-ui="fluent"] .volume-bar {
-            border-radius: var(--fluent-radius-xs) !important;
-        }
-
-        /* 13. Mobile Bottom Navigation */
-        [data-ui="fluent"] .mobile-bottom-nav {
-            background: var(--fluent-acrylic-nav) !important;
-            backdrop-filter: blur(28px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-            border-top: 1px solid var(--fluent-border) !important;
-        }
-        [data-ui="fluent"] .mobile-bottom-nav .button {
-            border-radius: var(--fluent-radius-pill) !important;
-        }
-
-        /* 14. Smooth Fluent Scrollbars */
-        [data-ui="fluent"] ::-webkit-scrollbar-thumb {
-            border-radius: var(--fluent-radius-pill) !important;
-            background: rgba(255, 255, 255, 0.22) !important;
-            border: 2px solid transparent !important;
-            background-clip: padding-box !important;
-        }
-        [data-ui="fluent"] ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.38) !important;
-        }
-
-        /* Keep Fluent mode coherent while leaving Metro mode untouched. */
-        [data-ui="fluent"] body { background:#101319 !important; }
-        [data-ui="fluent"] .header-section { padding-top:110px; padding-left:36px; padding-right:36px; }
-        [data-ui="fluent"] .metro-huge-title { font-size:clamp(2.5rem,5vw,4.5rem); line-height:1; margin-bottom:24px; }
-        [data-ui="fluent"] .zune-hero-bg { top:8px; left:24px; width:calc(100vw - 48px); opacity:.48; font-size:clamp(70px,14vw,130px); }
-        [data-ui="fluent"] .zune-hero-track { animation-duration:140s; }
-        [data-ui="fluent"] .xbox-nav { top:0; left:0; right:0; width:100%; min-height:64px; padding:0 250px 0 24px; gap:4px; align-items:center; transform:none !important; transition:none; background:rgba(22,25,31,.94); border-bottom:1px solid var(--fluent-border); box-shadow:var(--fluent-shadow-sm); }
-        [data-ui="fluent"] .xbox-nav .nav-item { padding:10px 14px !important; margin:0 !important; font-size:14px !important; font-weight:500; border-radius:6px !important; }
-        [data-ui="fluent"] #top-right-nav { top:8px; right:20px; border:1px solid var(--fluent-border); border-radius:8px; background:rgba(30,34,42,.92); box-shadow:var(--fluent-shadow-sm); }
-        [data-ui="fluent"] .metro-btn, [data-ui="fluent"] .mts-btn, [data-ui="fluent"] .metro-select-btn, [data-ui="fluent"] .library-sidebar input, [data-ui="fluent"] .library-sidebar select { border-radius:6px !important; font-size:14px; }
-        [data-ui="fluent"] .metro-tile-start, [data-ui="fluent"] .tile, [data-ui="fluent"] .metro-tile, [data-ui="fluent"] .wide-info-tile, [data-ui="fluent"] .user-stat-tile, [data-ui="fluent"] .airing-tile, [data-ui="fluent"] .browse-card, [data-ui="fluent"] .char-card, [data-ui="fluent"] .prog-item, [data-ui="fluent"] .trending-tile, [data-ui="fluent"] .inbox-item, [data-ui="fluent"] .media-card, [data-ui="fluent"] .calendar-day-cell { background:rgba(34,38,46,.96) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
-        [data-ui="fluent"] .metro-select-dropdown { border:1px solid var(--fluent-border-light) !important; border-radius:0 0 8px 8px !important; overflow:hidden; }
-        [data-ui="fluent"] .metro-select-opt { padding:10px 12px; }
-        [data-ui="fluent"] .metro-select-opt.selected, [data-ui="fluent"] .metro-select-opt:hover { background:var(--accent); color:var(--accent-ink); }
-        [data-ui="fluent"] .library-group { border-color:var(--fluent-border); }
-        [data-ui="fluent"] .library-group summary { font-size:18px; font-weight:600; }
-        [data-ui="fluent"] .login-required-card, [data-ui="fluent"] .library-manager-dialog { border-radius:12px; box-shadow:var(--fluent-shadow-flyout); }
-        @media (max-width:900px) { [data-ui="fluent"] .header-section { padding:96px 20px 90px; } [data-ui="fluent"] .xbox-nav { display:none !important; } }
-
-        /* Light theme keeps Fluent surfaces light while retaining its dark navigation bar. */
-        [data-theme="light"][data-ui="fluent"] {
-            --fluent-acrylic-bg: rgba(255,255,255,.9);
-            --fluent-acrylic-card: rgba(255,255,255,.94);
-            --fluent-acrylic-modal: rgba(255,255,255,.98);
-            --fluent-border: rgba(15,23,42,.12);
-            --fluent-border-light: rgba(15,23,42,.18);
-            --fluent-border-hover: rgba(15,23,42,.28);
-            --fluent-shadow-sm: 0 2px 8px rgba(15,23,42,.08);
-            --fluent-shadow-md: 0 6px 20px rgba(15,23,42,.12), 0 1px 4px rgba(15,23,42,.08);
-            --fluent-shadow-lg: 0 12px 32px rgba(15,23,42,.16), 0 2px 8px rgba(15,23,42,.1);
-            --fluent-shadow-flyout: 0 20px 50px rgba(15,23,42,.18), 0 4px 16px rgba(15,23,42,.1);
-        }
-        [data-theme="light"][data-ui="fluent"] body { background:#f3f5f8 !important; }
-        [data-theme="light"][data-ui="fluent"] .metro-tile-start { background:var(--accent) !important; color:var(--accent-ink) !important; }
-        [data-theme="light"][data-ui="fluent"] .tile,
-        [data-theme="light"][data-ui="fluent"] .metro-tile,
-        [data-theme="light"][data-ui="fluent"] .wide-info-tile,
-        [data-theme="light"][data-ui="fluent"] .user-stat-tile,
-        [data-theme="light"][data-ui="fluent"] .browse-card,
-        [data-theme="light"][data-ui="fluent"] .char-card,
-        [data-theme="light"][data-ui="fluent"] .prog-item,
-        [data-theme="light"][data-ui="fluent"] .inbox-item,
-        [data-theme="light"][data-ui="fluent"] .media-card,
-        [data-theme="light"][data-ui="fluent"] .calendar-day-cell {
-            background:var(--fluent-acrylic-card) !important;
-            color:var(--text-main) !important;
-        }
-        [data-theme="light"][data-ui="fluent"] input,
-        [data-theme="light"][data-ui="fluent"] textarea,
-        [data-theme="light"][data-ui="fluent"] select,
-        [data-theme="light"][data-ui="fluent"] .metro-select-btn {
-            background:#fff !important;
-            color:var(--text-main) !important;
-            border-color:var(--fluent-border) !important;
-            border-bottom-color:var(--fluent-border-hover) !important;
-        }
-        [data-theme="light"][data-ui="fluent"] #main-arrows button,
-        [data-theme="light"][data-ui="fluent"] .section-nav-arrow { color:#fff !important; }
-        [data-theme="light"][data-ui="fluent"] .nav-item,
-        [data-theme="light"][data-ui="fluent"] .mobile-nav-item { color:rgba(255,255,255,.78) !important; }
-        [data-theme="light"][data-ui="fluent"] .nav-item.active,
-        [data-theme="light"][data-ui="fluent"] .mobile-nav-item.active { color:#fff !important; }
-        [data-theme="light"][data-ui="fluent"] .mobile-nav-item.active { box-shadow:inset 0 -2px 0 var(--accent) !important; }
-        [data-theme="light"][data-ui="fluent"] .quick-search-container > i { color:#fff !important; }
-
         /* Browse page tiles */
         .browse-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -4181,7 +3747,7 @@
                     </aside>
                     <aside class="charms-tutorial" id="charms-tutorial" hidden>
                         <strong>quick access</strong>
-                        <p style="color:var(--text-dim);margin:8px 0;">pull from the right edge, swipe diagonally up from the bottom, or press ctrl+shift+m.</p>
+                        <p style="color:var(--text-dim);margin:8px 0;">pull from the right edge, swipe diagonally up from the bottom, or press ctrl+alt+m.</p>
                         <button class="metro-btn small" type="button" onclick="dismissCharmsTutorial()">got it</button>
                         <button class="metro-btn small" type="button" onclick="disableCharmsTutorial()">skip tutorial</button>
                     </aside>
@@ -4762,31 +4328,31 @@
             <h1 class="metro-huge-title">system</h1>
             <div class="content-scroll">
                 <div id="settings-main-list" class="settings-list">
-                    <div class="wp-setting-item" onclick="openSettingsView('theme')">
+                    <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('theme')">
                         <div class="wp-setting-title">theme</div>
                         <div class="wp-setting-sub" id="st-theme-sub">dark, cobalt</div>
                     </div>
-                    <div class="wp-setting-item" onclick="openSettingsView('account')">
+                    <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('account')">
                         <div class="wp-setting-title">account</div>
                         <div class="wp-setting-sub">anilist integration</div>
                     </div>
-                    <div class="wp-setting-item" onclick="openSettingsView('animemanga')">
+                    <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('animemanga')">
                         <div class="wp-setting-title">anime & manga</div>
                         <div class="wp-setting-sub">title language, content settings</div>
                     </div>
-                    <div class="wp-setting-item" onclick="openSettingsView('lists')">
+                    <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('lists')">
                         <div class="wp-setting-title">list settings</div>
                         <div class="wp-setting-sub">scoring, custom lists, display</div>
                     </div>
-                    <div class="wp-setting-item" onclick="openSettingsView('app')">
+                    <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('app')">
                         <div class="wp-setting-title">app settings</div>
                         <div class="wp-setting-sub">default tab, export, cache</div>
                     </div>
-                    <div class="wp-setting-item" onclick="openSettingsView('notifications')">
+                    <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('notifications')">
                         <div class="wp-setting-title">notifications</div>
                         <div class="wp-setting-sub">type preferences</div>
                     </div>
-                    <div class="wp-setting-item" onclick="openSettingsView('about')">
+                    <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('about')">
                         <div class="wp-setting-title">about</div>
                         <div class="wp-setting-sub">anilist metro v5 — amoled zune edition</div>
                     </div>
@@ -4814,15 +4380,6 @@
                                 <option value="dark">dark</option>
                             </select>
                         </div>
-                        <div class="settings-item">
-                            <div class="settings-item-header">ui style</div>
-                            <div class="settings-item-sub">metro = flat tiles, fluent = rounded & blurred</div>
-                            <select class="metro-select" id="ui-style-select" onchange="setUIStyle(this.value)">
-                                <option value="metro">metro (classic)</option>
-                                <option value="fluent">fluent 1 (windows 11)</option>
-                            </select>
-                        </div>
-
                         <div class="settings-item">
                             <div class="settings-item-header">ui sound effects</div>
                             <div class="settings-item-sub">xbox 360 dashboard sounds for navigation</div>
@@ -5846,7 +5403,7 @@
         const topNav = document.getElementById('main-nav');
         const navItems = document.querySelectorAll('.nav-item');
         let activeNavIndex = -1;
-        let isDown = false, startX, scrollLeft;
+        let isDown = false, startX, scrollLeft, dragMoved = false, suppressDragClick = false;
         let sectionLoadTimer = null;
         let scrollSettleTimer = null;
         let touchStartX = 0;
@@ -5856,15 +5413,35 @@
         const interactiveElements = 'button, a, i, input, select, .status-btn, .tile, .prog-item, .pivot-item, .filter-chip, .mts-btn, .feed-tab, .trending-tile, .inbox-item, .detail-close, canvas, .color-swatch, .dropbtn, .dropdown-content, .metro-tile-start, .anime-poster, iframe, .btn-back, .wp-setting-item, .btn-back-text, .switch, .check';
 
         container.addEventListener('mousedown', (e) => {
-            if (e.target.closest(interactiveElements)) return;
+            if (e.button !== 0 || e.target.closest(interactiveElements)) return;
             isDown = true; container.style.cursor = 'grabbing'; container.style.scrollSnapType = 'none';
-            startX = e.pageX - container.offsetLeft; scrollLeft = container.scrollLeft;
+            startX = e.clientX; scrollLeft = container.scrollLeft; dragMoved = false;
         });
-        container.addEventListener('mouseleave', () => { if (isDown) { isDown = false; container.style.cursor = ''; container.style.scrollSnapType = 'x mandatory'; } });
-        container.addEventListener('mouseup', () => { if (isDown) { isDown = false; container.style.cursor = ''; container.style.scrollSnapType = 'x mandatory'; } });
-        container.addEventListener('mousemove', (e) => {
-            if (!isDown) return; e.preventDefault(); container.scrollLeft = scrollLeft - (e.pageX - container.offsetLeft - startX) * 1.5;
+        const finishPanoramaDrag = () => {
+            if (!isDown) return;
+            isDown = false;
+            container.style.cursor = '';
+            container.style.scrollSnapType = 'x mandatory';
+            if (!dragMoved) return;
+            suppressDragClick = true;
+            window.setTimeout(() => { suppressDragClick = false; }, 0);
+            scrollToSection(getSectionIndexAtScroll());
+        };
+        document.addEventListener('mouseup', finishPanoramaDrag);
+        document.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            const delta = e.clientX - startX;
+            if (Math.abs(delta) > 4) dragMoved = true;
+            if (!dragMoved) return;
+            e.preventDefault();
+            container.scrollLeft = scrollLeft - delta * 1.5;
         });
+        container.addEventListener('click', e => {
+            if (!suppressDragClick) return;
+            e.preventDefault();
+            e.stopPropagation();
+            suppressDragClick = false;
+        }, true);
         container.addEventListener('touchstart', event => {
             const touch = event.touches[0];
             if (!touch || event.target.closest('.content-scroll, input, select, textarea, button, a, canvas, iframe')) {
@@ -5926,12 +5503,10 @@
             const sections = getSections();
             const target = sections[Math.max(0, Math.min(sections.length - 1, Number(index) || 0))];
             if (container && target) {
+                const targetIndex = sections.indexOf(target);
                 container.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
-                updateActiveNavigation(sections.indexOf(target));
+                updateActiveNavigation(targetIndex);
             }
-            document.querySelectorAll('.mobile-nav-item').forEach(el => {
-                el.classList.toggle('active', Number(el.dataset.section) === Number(index));
-            });
         }
         function scrollToSectionMobile(index) {
             scrollToSection(index);
@@ -6017,32 +5592,15 @@
             document.documentElement.style.setProperty('--accent-ink-muted', useDarkInk ? 'rgba(7,19,26,.76)' : 'rgba(255,255,255,.82)');
         }
 
-        function setUIStyle(style) {
-            const currentStyle = style === 'fluent' ? 'fluent' : 'metro';
-            localStorage.setItem('ui_style', currentStyle);
-            if (currentStyle === 'fluent') {
-                document.documentElement.setAttribute('data-ui', 'fluent');
-            } else {
-                document.documentElement.removeAttribute('data-ui');
-            }
-            const sel = document.getElementById('ui-style-select');
-            if (sel) sel.value = currentStyle;
-            updateThemeSubtitle();
-            if (typeof showToast === 'function') {
-                showToast('ui style: ' + (currentStyle === 'fluent' ? 'fluent 1 (windows 11)' : 'metro (classic)'));
-            }
-            if (window.Sfx && typeof Sfx.play === 'function') Sfx.play('select');
+        // Keep the existing preference key for saved settings, but use Metro only.
+        function setUIStyle() {
+            applyUIStyle();
+            if (typeof showToast === 'function') showToast('metro ui is always enabled');
         }
 
         function applyUIStyle() {
-            const saved = localStorage.getItem('ui_style') || 'metro';
-            const sel = document.getElementById('ui-style-select');
-            if (sel) sel.value = saved;
-            if (saved === 'fluent') {
-                document.documentElement.setAttribute('data-ui', 'fluent');
-            } else {
-                document.documentElement.removeAttribute('data-ui');
-            }
+            localStorage.setItem('ui_style', 'metro');
+            document.documentElement.removeAttribute('data-ui');
         }
         window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
             const currentMode = localStorage.getItem('theme_mode') || 'system';
@@ -6477,16 +6035,45 @@
             document.getElementById('settings-main-list').style.display = 'flex';
         }
 
+        function initSettingsMenuKeyboard() {
+            const list = document.getElementById('settings-main-list');
+            if (!list) return;
+            const items = () => Array.from(list.querySelectorAll('.wp-setting-item'));
+            list.addEventListener('keydown', event => {
+                const item = event.target.closest('.wp-setting-item');
+                if (!item) return;
+                const menuItems = items();
+                const index = menuItems.indexOf(item);
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+                    event.preventDefault();
+                    const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? menuItems.length - 1 :
+                        Math.max(0, Math.min(menuItems.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)));
+                    menuItems[nextIndex]?.focus();
+                    menuItems[nextIndex]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    item.click();
+                }
+            });
+        }
+        initSettingsMenuKeyboard();
+
         let charmsEnabled = localStorage.getItem('charms_enabled') !== 'false';
-        let charmsShortcut = localStorage.getItem('charms_shortcut') || 'CTRL+SHIFT+M';
+        const previousDefaultCharmsShortcut = 'CTRL+SHIFT+M';
+        const savedCharmsShortcut = localStorage.getItem('charms_shortcut');
+        let charmsShortcut = !savedCharmsShortcut || savedCharmsShortcut === previousDefaultCharmsShortcut
+            ? 'CTRL+ALT+M' : savedCharmsShortcut;
+        if (charmsShortcut !== savedCharmsShortcut) localStorage.setItem('charms_shortcut', charmsShortcut);
         let charmsTouchStart = null;
 
         function normalizeCharmsShortcut(value) {
-            return String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+            return String(value || '').trim().toUpperCase().replace(/\s+/g, '')
+                .replace(/COMMAND|CMD/g, 'META').replace(/OPTION|OPT/g, 'ALT').replace(/CONTROL/g, 'CTRL');
         }
 
         function charmsShortcutMatches(event) {
-            const key = String(event.key || '').toUpperCase();
+            const key = event.code?.startsWith('Key') ? event.code.slice(3) :
+                event.code?.startsWith('Digit') ? event.code.slice(5) : String(event.key || '').toUpperCase();
             return normalizeCharmsShortcut(`${event.ctrlKey ? 'CTRL+' : ''}${event.altKey ? 'ALT+' : ''}${event.shiftKey ? 'SHIFT+' : ''}${event.metaKey ? 'META+' : ''}${key}`) === charmsShortcut;
         }
 
@@ -8703,6 +8290,8 @@
                     const adultData = a.media.isAdult ? 'data-adult-content="true"' : '';
                     const likeCount = a.likeCount || 0;
                     const time = timeAgo(a.createdAt);
+                    const activityDate = new Date(Number(a.createdAt) * 1000);
+                    const activityDateTitle = Number.isNaN(activityDate.getTime()) ? 'date unavailable' : activityDate.toLocaleString();
                     const repliesHtml = (a.replies || []).slice(0, 3).map(r => {
                         const ru = r.user || {};
                         const rname = (ru.name || 'someone').toLowerCase();
@@ -8722,7 +8311,7 @@
                 <div class="timeline-item">
                     <div class="timeline-marker"></div>
                     <div class="timeline-content">
-                        <div class="timeline-header">${time}</div>
+                        <div class="timeline-header" title="activity posted ${activityDateTitle}">${time}</div>
                         <div style="display:flex; gap:12px; align-items:center;">
                             <img src="${a.media.coverImage?.large || ''}" class="${blurClass}" ${adultData} style="width:48px; height:64px; object-fit:cover; cursor:pointer;" onclick="openAdultAwareDetail(${a.media.id},'${a.media.type}',${!!a.media.isAdult})">
                             <div style="flex:1;">
@@ -10016,8 +9605,19 @@
         let forumPage = 1;
         async function loadForums(append = false) {
             const el = document.getElementById('forums-feed');
+            if (!el) return false;
             if (!append) { el.innerHTML = '<div style="color:var(--text-dim);">loading forums...</div>'; forumPage = 1; }
-            const q = `query($page:Int){Page(page:$page,perPage:20){pageInfo{hasNextPage}threads(sort:IS_STICKY_DESC,ID_DESC){id title body(asHtml:false)repliedAtcreatedAtviewCountreplyCountlikeCountisStickyisLockeduser{idnameavatar{large}}categories{idname}}}}`;
+            const q = `query ($page: Int) {
+                Page (page: $page, perPage: 20) {
+                    pageInfo { hasNextPage }
+                    threads (sort: [IS_STICKY_DESC, ID_DESC]) {
+                        id title body (asHtml: false) repliedAt createdAt viewCount replyCount
+                        likeCount isSticky isLocked
+                        user { id name avatar { large } }
+                        categories { id name }
+                    }
+                }
+            }`;
             try {
                 const data = await fetchAPI(q,{page:forumPage});
                 if (!append) el.innerHTML = '';
@@ -10045,8 +9645,27 @@
             const panel = document.getElementById('detail-panel'), content = document.getElementById('detail-content');
             pushDetailPanelHistory();
             content.innerHTML = '<div style="color:var(--text-dim);">loading thread...</div>'; panel.style.display = 'block';
-            const q = `query($id:Int){Thread(id:$id){id title body(asHtml:false)createdAtviewCountreplyCountlikeCountisLikedisLockeduser{idnameavatar{large}}categories{name}}}`;
-            const q2 = `query($id:Int,$page:Int){Page(page:$page,perPage:20){pageInfo{hasNextPage}threadComments(threadId:$id,sort:ID_DESC){idcomment(asHtml:false)createdAtlikeslikeCountisLikeduser{idnameavatar{large}}childComments{idcomment(asHtml:false)createdAtlikeCountisLikeduser{idnameavatar{large}}}}}}`;
+            const q = `query ($id: Int) {
+                Thread (id: $id) {
+                    id title body (asHtml: false) createdAt viewCount replyCount likeCount
+                    isLiked isLocked isSubscribed
+                    user { id name avatar { large } }
+                    categories { name }
+                }
+            }`;
+            const q2 = `query ($id: Int, $page: Int) {
+                Page (page: $page, perPage: 20) {
+                    pageInfo { hasNextPage }
+                    threadComments (threadId: $id, sort: ID_DESC) {
+                        id comment (asHtml: false) createdAt likeCount isLiked
+                        user { id name avatar { large } }
+                        childComments {
+                            id comment (asHtml: false) createdAt likeCount isLiked
+                            user { id name avatar { large } }
+                        }
+                    }
+                }
+            }`;
             try {
                 const [tData, cData] = await Promise.all([
                     fetchAPI(q,{id:threadId}),
@@ -10068,7 +9687,7 @@
                     <div style="display:flex;gap:10px;margin-bottom:30px;">
                         ${!isGuest&&t.isLiked!==undefined?`<button class="metro-btn small" onclick="toggleForumLike(${t.id},this)"><i class="fa-${t.isLiked?'solid':'regular'} fa-heart"></i> ${t.likeCount||0}</button>`:''}
                         ${!isGuest?`<button class="metro-btn small" onclick="openForumReplyEditor(${t.id},null)"><i class="fa-solid fa-reply"></i> reply</button>`:''}
-                        ${!isGuest?`<button class="metro-btn small" onclick="${t.isLiked?'unsub':'sub'}scribeThread(${t.id})">${t.isSubscribed?'unsubscribe':'subscribe'}</button>`:''}
+                        ${!isGuest?`<button class="metro-btn small" onclick="subscribeThread(${t.id},this)">${t.isSubscribed?'unsubscribe':'subscribe'}</button>`:''}
                     </div>
                     <h3 style="font-weight:200;color:var(--accent);margin-bottom:15px;">replies (${comments.length})</h3>`;
                 comments.forEach(c => {
@@ -10080,7 +9699,7 @@
                         </div>
                         <div style="font-size:14px;line-height:1.5;margin-bottom:8px;">${(c.comment||'').toLowerCase()}</div>
                         <div style="display:flex;gap:8px;">
-                            <button class="metro-btn" style="font-size:11px;padding:3px 8px;" onclick="toggleForumCommentLike(${c.id},this)"><i class="fa-${c.isLiked?'solid':'regular'} fa-heart"></i> ${c.likeCount||0}</button>
+                            ${!isGuest?`<button class="metro-btn" style="font-size:11px;padding:3px 8px;" onclick="toggleForumCommentLike(${c.id},this)"><i class="fa-${c.isLiked?'solid':'regular'} fa-heart"></i> ${c.likeCount||0}</button>`:''}
                             ${!isGuest?`<button class="metro-btn" style="font-size:11px;padding:3px 8px;" onclick="openForumReplyEditor(${t.id},${c.id})">reply</button>`:''}
                         </div>`;
                     (c.childComments||[]).forEach(child => {
@@ -10099,11 +9718,19 @@
             } catch(e) { content.innerHTML = '<div style="color:var(--text-dim);">error loading thread.</div>'; console.error(e); }
         }
         async function toggleForumLike(threadId,btn) {
-            const q = `mutation($id:Int){ToggleLikeV2(id:$id,type:THREAD){...onThread{idlikeCountisLiked}}}`;
+            const q = `mutation ($id: Int) {
+                ToggleLikeV2 (id: $id, type: THREAD) {
+                    ... on Thread { id likeCount isLiked }
+                }
+            }`;
             try { const d=await fetchAPI(q,{id:threadId}); btn.innerHTML=`<i class="fa-${d.ToggleLikeV2.isLiked?'solid':'regular'} fa-heart"></i> ${d.ToggleLikeV2.likeCount}`; } catch(e) { showToast('error'); }
         }
         async function toggleForumCommentLike(commentId,btn) {
-            const q = `mutation($id:Int){ToggleLikeV2(id:$id,type:THREAD_COMMENT){...onThreadComment{idlikeCountisLiked}}}`;
+            const q = `mutation ($id: Int) {
+                ToggleLikeV2 (id: $id, type: THREAD_COMMENT) {
+                    ... on ThreadComment { id likeCount isLiked }
+                }
+            }`;
             try { const d=await fetchAPI(q,{id:commentId}); btn.innerHTML=`<i class="fa-${d.ToggleLikeV2.isLiked?'solid':'regular'} fa-heart"></i> ${d.ToggleLikeV2.likeCount}`; } catch(e) { showToast('error'); }
         }
         function openForumReplyEditor(threadId,parentCommentId) {
@@ -10133,8 +9760,13 @@
                 openForumThread(threadId);
             } catch(e) { showToast('error posting reply'); console.error(e); }
         }
-        async function subscribeThread(threadId) {
-            try { await fetchAPI(`mutation($id:Int){ToggleThreadSubscription(threadId:$id){id}}`,{id:threadId}); showToast('toggled subscription'); } catch(e) { showToast('error'); }
+        async function subscribeThread(threadId, button) {
+            try {
+                const data = await fetchAPI(`mutation ($id: Int) { ToggleThreadSubscription (threadId: $id) { id isSubscribed } }`, { id: threadId });
+                const subscribed = data?.ToggleThreadSubscription?.isSubscribed;
+                if (button && typeof subscribed === 'boolean') button.textContent = subscribed ? 'unsubscribe' : 'subscribe';
+                showToast('subscription updated');
+            } catch(e) { showToast('error'); }
         }
 
         // ==========================================
@@ -10289,23 +9921,23 @@
         // ==========================================
         async function loadAllNotificationTypes() {
             const q = `query($page:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage}notifications(resetNotificationCount:false){
-                ...onAiringNotification{type episode createdAt media{id type title{english romaji}}}
-                ...onFollowingNotification{type createdAt user{name avatar{large}}}
-                ...onActivityMessageNotification{type createdAt user{name avatar{large}} message{text}}
-                ...onActivityMentionNotification{type createdAt user{name avatar{large}}}
-                ...onActivityReplyNotification{type createdAt user{name avatar{large}}}
-                ...onActivityReplySubscribedNotification{type createdAt user{name avatar{large}}}
-                ...onActivityLikeNotification{type createdAt user{name avatar{large}}}
-                ...onActivityReplyLikeNotification{type createdAt user{name avatar{large}}}
-                ...onThreadCommentMentionNotification{type createdAt user{name avatar{large}}}
-                ...onThreadCommentReplyNotification{type createdAt user{name avatar{large}}}
-                ...onThreadCommentSubscribedNotification{type createdAt user{name avatar{large}}}
-                ...onThreadCommentLikeNotification{type createdAt user{name avatar{large}}}
-                ...onThreadLikeNotification{type createdAt user{name avatar{large}}}
-                ...onRelatedMediaAdditionNotification{type createdAt media{id type title{english romaji}}}
-                ...onMediaDataChangeNotification{type createdAt media{id type title{english romaji}}}
-                ...onMediaMergeNotification{type createdAt media{id type title{english romaji}}}
-                ...onMediaDeletionNotification{type createdAt media{id type title{english romaji}}}
+                ... on AiringNotification{type episode createdAt media{id type title{english romaji}}}
+                ... on FollowingNotification{type createdAt user{name avatar{large}}}
+                ... on ActivityMessageNotification{type createdAt user{name avatar{large}} message{text}}
+                ... on ActivityMentionNotification{type createdAt user{name avatar{large}}}
+                ... on ActivityReplyNotification{type createdAt user{name avatar{large}}}
+                ... on ActivityReplySubscribedNotification{type createdAt user{name avatar{large}}}
+                ... on ActivityLikeNotification{type createdAt user{name avatar{large}}}
+                ... on ActivityReplyLikeNotification{type createdAt user{name avatar{large}}}
+                ... on ThreadCommentMentionNotification{type createdAt user{name avatar{large}}}
+                ... on ThreadCommentReplyNotification{type createdAt user{name avatar{large}}}
+                ... on ThreadCommentSubscribedNotification{type createdAt user{name avatar{large}}}
+                ... on ThreadCommentLikeNotification{type createdAt user{name avatar{large}}}
+                ... on ThreadLikeNotification{type createdAt user{name avatar{large}}}
+                ... on RelatedMediaAdditionNotification{type createdAt media{id type title{english romaji}}}
+                ... on MediaDataChangeNotification{type createdAt media{id type title{english romaji}}}
+                ... on MediaMergeNotification{type createdAt media{id type title{english romaji}}}
+                ... on MediaDeletionNotification{type createdAt media{id type title{english romaji}}}
             }}}`;
             try {
                 const data = await fetchAPI(q,{page:1});
@@ -10398,7 +10030,7 @@
                 countdownSelect.value = saved;
                 countdownSelect.addEventListener('change', e => localStorage.setItem('countdown_format', e.target.value));
             }
-            // UI style (metro / fluent)
+            // UI style is fixed to Metro.
             applyUIStyle();
         }
 
