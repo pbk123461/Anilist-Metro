@@ -50,7 +50,7 @@ Then visit [http://localhost:8000](http://localhost:8000).
 
 ## Development notes
 
-The app depends on AniList's public GraphQL API. Metro UI assets are kept in the repository; the page also loads Font Awesome and date-fns from CDNs.
+The app depends on AniList's public GraphQL API. Metro UI assets are kept in the repository; the page also loads Font Awesome and date-fns from CDNs. Need to polish this project as it is still riddled with minor inconveniences and bugs
 
 ## Credits
 
