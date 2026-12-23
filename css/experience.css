@@ -752,3 +752,21 @@
 .metro-tile-start.small .live-tile-front { display: block; }
 .metro-tile-start.small.has-image-set .live-tile-front > .start-icon { visibility: visible; }
 .metro-tile-start.small .metro-tile-image-set { display: none; }
+
+/* Keep saved sizes consistent at every viewport width. */
+#app-container .start-screen-grid { grid-auto-flow: row; }
+#app-container .metro-tile-start.small { grid-column: span 1; grid-row: span 1; }
+#app-container .metro-tile-start.medium { grid-column: span 2; grid-row: span 2; }
+#app-container .metro-tile-start.wide { grid-column: span 4; grid-row: span 2; }
+#app-container .metro-tile-start.large { grid-column: span 4; grid-row: span 4; }
+
+/* Keep the two faces separate during each animation. */
+.live-start-tile[data-motion="turn"] .live-tile-inner { transform-style: preserve-3d; transform: none; }
+.live-start-tile[data-motion="turn"].live-flipped .live-tile-inner { transform: rotateY(180deg); }
+.live-start-tile[data-motion="turn"] :is(.live-tile-front, .live-tile-back) { backface-visibility: hidden; }
+.live-start-tile[data-motion="turn"] .live-tile-back { transform: rotateY(180deg); }
+.live-start-tile[data-motion="fade"] .live-tile-back { opacity: 0; transform: none; transition: opacity .45s ease; }
+.live-start-tile[data-motion="fade"].live-flipped .live-tile-back { opacity: 1; }
+.live-tile-front, .live-tile-back { box-sizing: border-box; }
+.live-tile-copy, .live-tile-front .start-title { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.live-tile-heading, .live-tile-detail { overflow: hidden; }
