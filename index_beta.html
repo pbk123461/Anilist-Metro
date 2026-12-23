@@ -3634,7 +3634,7 @@
     <link rel="stylesheet" href="css/metro.css">
     <link rel="stylesheet" href="css/fluent.css">
     <link rel="stylesheet" href="css/interface-fixes.css?v=7.1">
-    <link rel="stylesheet" href="css/experience.css?v=5">
+    <link rel="stylesheet" href="css/experience.css?v=8">
 </head>
 
 <body>
@@ -10309,19 +10309,31 @@
                                 ${s.dateOfDeath?.year?`<div class="panel"><div style="font-size:12px;color:var(--text-dim);">death</div><div>${s.dateOfDeath.year}${s.dateOfDeath.month?'-'+s.dateOfDeath.month:''}${s.dateOfDeath.day?'-'+s.dateOfDeath.day:''}</div></div>`:''}
                             </div>
                             <div style="margin-top:10px;color:var(--text-dim);font-size:13px;">❤ ${s.favourites||0} favourites</div>
+                            <div class="staff-profile-actions">
+                                ${s.siteUrl ? `<a class="metro-btn" href="${escapeHtml(s.siteUrl)}" target="_blank" rel="noopener noreferrer">open on anilist</a>` : ''}
+                                ${!isGuest ? `<button class="metro-btn" data-favourite="${s.isFavourite ? 'true' : 'false'}" onclick="toggleFavourite(${s.id},'STAFF',this)">${s.isFavourite ? '♥ favourited' : '♡ favourite'}</button>` : ''}
+                            </div>
                         </div>
                     </div>
                     ${s.description?`<div class="panel" style="margin-bottom:20px;"><h3 style="color:var(--accent);font-weight:200;margin-bottom:10px;">bio</h3><div class="bio-copy" style="font-size:16px;line-height:1.8;text-transform:lowercase;">${renderAniListDescription(s.description)}</div></div>`:''}
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">`;
                 if (s.staffMedia?.edges?.length) {
-                    html += `<div class="panel"><h3 style="color:var(--accent);font-weight:200;margin-bottom:10px;">works</h3>`;
+                    const works = new Map();
                     s.staffMedia.edges.forEach(edge => {
-                        const m = edge.node;
-                        if (!m) return;
-                        const t = m.title?.english||m.title?.romaji||'unknown';
-                        html += `<div style="cursor:pointer;padding:6px 0;border-bottom:1px solid var(--surface-hover);font-size:14px;" onclick="openDetailById(${m.id},'${m.type}')">${escapeHtml(t).toLowerCase()}${m.startDate?.year?' ('+m.startDate.year+')':''}${edge.staffRole?` · ${escapeHtml(edge.staffRole).toLowerCase()}`:''}</div>`;
+                        const media = edge.node;
+                        if (!media) return;
+                        if (!works.has(media.id)) works.set(media.id, {media, roles: new Set()});
+                        if (edge.staffRole) works.get(media.id).roles.add(edge.staffRole);
                     });
-                    html += `</div>`;
+                    html += `<section class="panel staff-works"><h3>works</h3><div class="staff-works-grid">`;
+                    works.forEach(({media: m, roles}) => {
+                        const title = m.title?.english || m.title?.romaji || 'unknown';
+                        html += `<button type="button" class="staff-work-card" onclick="openDetailById(${m.id},'${m.type}')">
+                            ${m.coverImage?.large ? `<img src="${escapeHtml(m.coverImage.large)}" alt="" loading="lazy">` : '<span class="staff-work-placeholder"></span>'}
+                            <span class="staff-work-copy"><strong>${escapeHtml(title).toLowerCase()}</strong>
+                            <small>${escapeHtml([...roles].join(' · ')).toLowerCase()}${m.startDate?.year ? ' · '+m.startDate.year : ''}</small></span></button>`;
+                    });
+                    html += '</div></section>';
                 }
                 if (s.characters?.edges?.length) {
                     html += `<div class="panel"><h3 style="color:var(--accent);font-weight:200;margin-bottom:10px;">voice roles</h3>`;
@@ -10333,7 +10345,7 @@
                     });
                     html += `</div>`;
                 }
-                html += `</div>${s.siteUrl?`<a href="${escapeHtml(s.siteUrl)}" target="_blank" rel="noopener noreferrer" class="metro-btn" style="margin-top:20px;">open on anilist</a>`:''}${!isGuest?`<div style="margin-top:20px;"><button class="metro-btn small" data-favourite="${s.isFavourite?'true':'false'}" onclick="toggleFavourite(${s.id},'STAFF',this)">${s.isFavourite?'♥ favourited':'♡ favourite'}</button></div>`:''}</div>`;
+                html += '</div></div>';
                 content.innerHTML = html;
             } catch(e) {
                 if (detailRequest !== activeDetailRequestSequence) return; content.innerHTML = '<div style="color:var(--text-dim);">error loading staff.</div>'; console.error(e); }
@@ -11353,7 +11365,7 @@
     <script src="js/settings.js"></script>
     <script src="js/tiles.js?v=7.0"></script>
     <script src="js/app.js"></script>
-    <script src="js/experience.js?v=3"></script>
+    <script src="js/experience.js?v=4"></script>
 </body>
 
 </html>

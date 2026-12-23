@@ -363,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('detail-panel')?.style.display === 'block' ||
             document.querySelector('#subview-panel.active, #video-subview.active')) return [];
         const bounds = app.getBoundingClientRect();
-        return [...app.querySelectorAll('.metro-tile-start.live-start-tile')].filter(tile => {
+        return [...app.querySelectorAll('.metro-tile-start.live-start-tile:not(.small)')].filter(tile => {
             const rect = tile.getBoundingClientRect();
             const scroller = tile.closest('.content-scroll')?.getBoundingClientRect() || bounds;
             const width = Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left);
@@ -402,6 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
         previous = next;
     }
     function enterTile(tile) {
+        if (tile.classList.contains('small')) return;
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         clearTimeout(hoverTimers.get(tile));
         hoverTimers.set(tile, setTimeout(() => {
