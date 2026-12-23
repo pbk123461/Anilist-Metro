@@ -16,8 +16,15 @@
         watching: { className: 'medium', color: '#008287', icon: 'fa-play', label: 'currently watching', action: "scrollToSection(2)" },
         'quick-search': { className: 'medium', color: '#76608a', icon: 'fa-magnifying-glass', label: 'quick search', action: "scrollToSection(4); document.querySelector('.quick-search-input')?.focus()" },
         random: { className: 'medium', color: '#fa6800', icon: 'fa-shuffle', label: 'random anime', action: 'openRandomAnime()' },
-        unread: { className: 'medium', color: '#d80073', icon: 'fa-envelope', label: 'unread notifications', action: 'scrollToSection(6)' }
+        unread: { className: 'medium', color: '#d80073', icon: 'fa-envelope', label: 'unread notifications', action: 'scrollToSection(6)' },
+        top100: { className: 'medium', color: '#0078d7', icon: 'fa-trophy', label: 'top 100', action: "openBrowseView('top100')" },
+        popular: { className: 'medium', color: '#ca5010', icon: 'fa-fire', label: 'popular season', action: "openBrowseView('popular')" },
+        upcoming: { className: 'medium', color: '#0063b1', icon: 'fa-clock', label: 'upcoming', action: "openBrowseView('upcoming')" },
+        studios: { className: 'medium', color: '#5c2d91', icon: 'fa-film', label: 'studios', action: "openBrowseView('studio')" },
+        forums: { className: 'medium', color: '#008575', icon: 'fa-comments', label: 'forums', action: "scrollToSection(3);switchCommunityMode('forums',document.querySelector('#community-pivots .pivot-item:nth-child(2)'))" },
+        manga: { className: 'medium', color: '#9a0089', icon: 'fa-book', label: 'manga library', action: "scrollToSection(2);switchMediaType('MANGA',document.querySelector('.mts-btn:nth-child(2)'))" }
     };
+    window.getStartTileDefinition = name => optionalTiles[name] || defaultTiles[name];
     const read = key => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; } };
     const grid = () => document.querySelector('.start-screen-grid');
     const isEditing = () => grid()?.classList.contains('reordering') === true;
@@ -93,9 +100,23 @@
             window.setStartTileSize(name, event.target.value);
         });
         card.appendChild(sizeControl);
+        window.attachMetroTileImageControls?.(name, card, tile, select);
         updateSizePreview(name);
     }; // renderSizeControl
-    const renderSizeControls = () => [...Object.keys(defaultTiles), ...Object.keys(optionalTiles)].forEach(renderSizeControl);
+    const renderSizeControls = () => {
+        const options = document.querySelector('.start-tile-options[aria-label="add new tiles"]');
+        if (options) Object.entries(optionalTiles).forEach(([name, definition]) => {
+            if (options.querySelector(`[data-tile-option="${CSS.escape(name)}"]`)) return;
+            const button = document.createElement('button');
+            button.className = 'start-tile-option';
+            button.type = 'button';
+            button.dataset.tileOption = name;
+            button.innerHTML = `<i class="fa-solid ${definition.icon}"></i><span>add ${definition.label}</span>`;
+            button.addEventListener('click', () => window.toggleOptionalTile(name));
+            options.appendChild(button);
+        });
+        [...Object.keys(defaultTiles), ...Object.keys(optionalTiles)].forEach(renderSizeControl);
+    };
     const createTile = name => {
         const definition = optionalTiles[name] || defaultTiles[name];
         if (!definition || document.querySelector(`.metro-tile-start[data-live-tile="${CSS.escape(name)}"]`)) return;
@@ -112,6 +133,7 @@
         tile.innerHTML = `<i class="fa-solid ${definition.icon} start-icon"></i><span class="start-title">${definition.label}</span>`;
         grid()?.appendChild(tile);
         window.initLiveTile?.(tile);
+        window.applyMetroTileImages?.(name);
         window.initStartTileReorder?.();
     };
     const removeTile = name => document.querySelector(`.metro-tile-start[data-live-tile="${CSS.escape(name)}"]`)?.remove();
@@ -123,6 +145,7 @@
             tile.classList.remove('small','medium','wide','large'); tile.classList.add(size);
         }
         updateSizePreview(name, size);
+        window.applyMetroTileImages?.(name);
     };
     window.setOptionalStartTile = (name, enabled) => {
         if (!optionalTiles[name]) return;

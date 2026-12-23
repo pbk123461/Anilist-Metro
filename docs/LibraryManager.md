@@ -2,6 +2,8 @@
 
 The `LibraryManager` module handles the user's personal anime and manga collection tracking in AniList Metro. It provides structured in-memory collection caching, multi-criteria filtering, real-time live search, quick +1 progress incrementation with automatic completion detection, inline rating adjustments, multi-select bulk operations, and full JSON library backup exports.
 
+The beta library and other users' list views share a collapsible filter sidebar. On desktop, collapsing it leaves a compact button at the side. On mobile, the filter controls expand above the results.
+
 ---
 
 ## 1. Description & Purpose

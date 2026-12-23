@@ -149,3 +149,7 @@ Renders extended detail subviews for the active media item in `currentMediaCache
    Because the main panorama is merely obscured rather than unloaded, closing a detail panel immediately reveals the user's previous horizontal scroll position without re-rendering or recalculating image layouts.
 3. **Audio-Halting Video Dismissal**:
    Standard iframe modals often leave background audio playing after closure. `closeVideoSubview()` explicitly sets `iframe.src = ''`, guaranteeing immediate audio and video termination.
+
+## Beta detail navigation
+
+The beta detail panel uses a single back arrow. It returns from a media subview to the media page, then restores the previous detail page and its scroll position. Other users' anime and manga lists can be switched in place.

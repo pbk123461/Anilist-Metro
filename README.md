@@ -18,7 +18,7 @@ AniList Metro is a browser-based open-source anime and manga tracker with a Wind
 
 Open the demo and choose **Guest Mode** to browse without an AniList account. Sign in to sync your anime and manga lists with AniList.
 
-`index.html` is the primary entry and includes the beta library. `index_v2.html` remains available as the stable comparison entry; `index-legacy.html` preserves the legacy source implementation. The interface follows the Metro panorama model: users move horizontally between oversized section pivots, then scroll vertically within each section's content area. New screens should preserve that continuous canvas instead of becoming conventional standalone pages.
+`index.html` launches the stable experience. `index_beta.html` opens the experimental version. `index_v2.html` remains available as a stable entry, and `index-legacy.html` preserves the legacy source implementation. The interface follows the Metro panorama model: users move horizontally between oversized section pivots, then scroll vertically within each section's content area. New screens should preserve that continuous canvas instead of becoming conventional standalone pages.
 
 ## Features
 
@@ -41,7 +41,7 @@ Then visit [http://localhost:8000](http://localhost:8000).
 
 ## Project structure
 
-- `index.html` contains the primary legacy-first application; `index_v2.html` is the stable comparison entry and `index-legacy.html` is the preserved legacy source.
+- `index.html` and `index_v2.html` launch stable. `index_beta.html` launches experimental. `index-legacy.html` preserves the legacy source.
 - `vendor/metro-ui/` contains the vendored Metro UI assets.
 - `docs/` contains notes on the app's main modules.
 - `docs/notes/` contains historical implementation notes and function inventories.

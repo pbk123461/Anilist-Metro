@@ -160,6 +160,8 @@ Clears the custom wallpaper and restores the pure AMOLED black background.
 ### `applyUIStyle(): void`
 On startup this helper applies the saved Metro or Fluent style through the `data-ui` attribute. Metro is the default. Both styles retain the horizontal panorama and section scrolling. The media editor uses a segmented rating input in Metro and the WinUI on Web Rating component in Fluent. A shared range input provides half point adjustment in both styles. The WinUI component selects whole points.
 
+On narrow screens the profile menu sits beside the bottom search field and opens upward. The Fluent style retains its navigation pane and rounded controls while using the same mobile search placement.
+
 ### `setUIStyle(): void`
 Compatibility shim for older callers. It reapplies the Metro-only style and displays a short confirmation; there is no longer a style selector.
 
