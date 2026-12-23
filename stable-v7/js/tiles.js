@@ -194,14 +194,6 @@
     window.applyStartTilePreferences = () => {
         const sizes = read(sizeKey), optional = read(optionalKey), visibility = read(visibilityKey);
         renderSizeControls();
-        document.querySelectorAll('.metro-tile-start[data-live-tile]').forEach(tile => {
-            const name = tile.dataset.liveTile;
-            if (sizeNames.includes(sizes[name])) window.setStartTileSize(name, sizes[name]);
-            else {
-                const size = sizeNames.find(value => tile.classList.contains(value));
-                if (size) tile.dataset.tileSize = size;
-            }
-        });
         Object.keys(defaultTiles).forEach(name => {
             const enabled = visibility[name] !== false;
             if (enabled) createTile(name); else removeTile(name);
@@ -211,6 +203,11 @@
             const enabled = optional[name] === true;
             if (enabled) createTile(name); else removeTile(name);
             setOptionState(name, enabled);
+        });
+        document.querySelectorAll('.metro-tile-start[data-live-tile]').forEach(tile => {
+            const name = tile.dataset.liveTile;
+            const size = sizeNames.includes(sizes[name]) ? sizes[name] : sizeNames.find(value => tile.classList.contains(value));
+            if (size) window.setStartTileSize(name, size);
         });
     };
     window.toggleOptionalTile = name => {

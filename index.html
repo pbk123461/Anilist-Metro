@@ -3634,7 +3634,7 @@
     <link rel="stylesheet" href="stable-v7/css/metro.css">
     <link rel="stylesheet" href="stable-v7/css/fluent.css">
     <link rel="stylesheet" href="stable-v7/css/interface-fixes.css?v=7.0">
-    <link rel="stylesheet" href="css/experience.css?v=10">
+    <link rel="stylesheet" href="css/experience.css?v=13">
 </head>
 
 <body>
@@ -5153,7 +5153,7 @@
             const safeStatus = escapeHtml(status || '');
             const safeProgress = escapeHtml(progressStr || '');
             return `
-    <div class="tile flip-tile" onclick="openAdultAwareDetail(${id},'${type}',${!!isAdult})">
+    <div class="tile flip-tile" data-media-id="${id}" onclick="openAdultAwareDetail(${id},'${type}',${!!isAdult})">
         <div class="flip-tile-inner">
             <div class="flip-tile-front">
                 <img src="${displayImage}" data-cover-src="${safeCover}" data-banner-src="${safeBanner}" alt="${safeTitle} artwork" loading="lazy" decoding="async" class="${blurClass}" ${adultData} onerror="this.onerror=null; this.src='https://s4.anilist.co/file/anilistcdn/media/placeholder_large.jpg';"/>
@@ -5187,7 +5187,7 @@
             if (windowEl && !windowEl.contains(event.relatedTarget)) windowEl.classList.remove('scrolling');
         });
         let hoveredTile = null;
-        let tileFlipIndex = 0;
+        const libraryFlipStyles = ['turn', 'fold', 'slide-up', 'slide-left'];
         document.addEventListener('pointerover', event => {
             const tile = event.target.closest('.flip-tile, .metro-tile');
             if (!tile || (event.relatedTarget && tile.contains(event.relatedTarget))) return;
@@ -5196,13 +5196,13 @@
             hoveredTile?.classList.remove('flipped');
             hoveredTile = tile;
             if (tile.classList.contains('flip-tile')) {
-                const motions = ['turn', 'fold', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'zoom-up', 'zoom-down', 'zoom-left', 'zoom-right']
-                    .filter(motion => motion !== tile.dataset.flipStyle);
-                tile.dataset.flipStyle = motions[Math.floor(Math.random() * motions.length)];
+                const id = Number(tile.querySelector('[data-media-id]')?.dataset.mediaId || tile.dataset.mediaId || 0);
+                const motionIndex = Math.abs((id * 2654435761) | 0) % libraryFlipStyles.length;
+                tile.dataset.flipStyle = libraryFlipStyles[motionIndex];
                 pendingTileFlip = setTimeout(() => {
                     if (hoveredTile !== tile || !tile.isConnected) return;
                     tile.classList.add('flipped');
-                }, 1000);
+                }, 0);
             }
         });
         document.addEventListener('pointerout', event => {
@@ -6487,7 +6487,7 @@
             while (true) {
                 const now = Date.now();
                 while (requestTimestamps.length && requestTimestamps[0] <= now - 60000) requestTimestamps.shift();
-                const windowWait = requestTimestamps.length >= 24 ? requestTimestamps[0] + 60000 - now + 100 : 0;
+                const windowWait = requestTimestamps.length >= 75 ? requestTimestamps[0] + 60000 - now + 100 : 0;
                 const slotWait = Math.max(nextRequestAt, serverRateLimitUntil) - now;
                 const waitMs = Math.max(windowWait, slotWait, 0);
                 if (waitMs > 0) {
@@ -6496,7 +6496,7 @@
                 }
                 const sentAt = Date.now();
                 requestTimestamps.push(sentAt);
-                nextRequestAt = sentAt + 2500;
+                nextRequestAt = sentAt + 800;
                 break;
             }
             return fetch(url, options);
@@ -11351,7 +11351,7 @@
     <script src="stable-v7/js/tiles.js?v=7.1"></script>
     <script src="stable-v7/js/app.js"></script>
     <script src="js/metro-components.js?v=1"></script>
-    <script src="js/experience.js?v=6"></script>
+    <script src="js/experience.js?v=7"></script>
 </body>
 
 </html>
