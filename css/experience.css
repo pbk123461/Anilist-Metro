@@ -611,10 +611,14 @@
 @media (max-width: 768px) {
     #app-container .start-screen-grid {
         gap: 8px;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        grid-auto-rows: calc((100cqw - 24px) / 4);
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        grid-auto-rows: calc((100cqw - 56px) / 8);
         grid-auto-flow: row;
     }
+    #app-container .metro-tile-start.small { grid-column: span 2; grid-row: span 2; }
+    #app-container .metro-tile-start.medium { grid-column: span 4; grid-row: span 4; }
+    #app-container .metro-tile-start.wide { grid-column: span 8; grid-row: span 4; }
+    #app-container .metro-tile-start.large { grid-column: span 8; grid-row: span 8; }
 }
 
 @keyframes metro-view-enter {
@@ -770,3 +774,10 @@
 .live-tile-front, .live-tile-back { box-sizing: border-box; }
 .live-tile-copy, .live-tile-front .start-title { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .live-tile-heading, .live-tile-detail { overflow: hidden; }
+.live-tile-front .start-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.2;
+}
