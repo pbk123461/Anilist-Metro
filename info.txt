@@ -19,7 +19,7 @@ Technology stack
 
 Primary entry points
 --------------------
-- index.html: primary experimental entry and current legacy-first application
+- index.html: primary entry and beta library experience
 - index_v2.html: stable/reference entry for comparison
 - index-legacy.html: preserved legacy source/reference copy
 - Indexhtmlextract/: extracted reference material, not the primary app

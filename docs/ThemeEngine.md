@@ -23,7 +23,7 @@ Standard theme systems often apply generic color inversions that wash out dark m
 | `theme_mode` | `string` | `'system'` | `'system'`, `'dark'`, or `'light'`. |
 | `metro_theme` | `string` | `'#1ba1e2'` | Active hex accent color (default: Metro Cobalt `#1ba1e2`). |
 | `metro_theme_name` | `string` | `'cobalt'` | Human-readable accent name. |
-| `ui_style` | `string` | `'metro'` | Legacy preference key retained and normalized to the Metro-only interface. |
+| `ui_style` | `string` | `'metro'` | Interface style, either `metro` or `fluent`. |
 | `metro_wallpaper` | `string` | `''` | Base64 data URL of user-uploaded wallpaper. |
 | `metro_wallpaper_name` | `string` | `'default'` | Display filename for wallpaper. |
 | `metro_blur` | `string` | `'true'` | Flag for the Zune top navigation blur layer. |
@@ -158,7 +158,7 @@ Clears the custom wallpaper and restores the pure AMOLED black background.
 ---
 
 ### `applyUIStyle(): void`
-The interface always uses the canonical Metro design. On startup, this compatibility helper normalizes the existing `ui_style` preference key to `'metro'` and removes any stale UI mode attribute. The key remains in storage to preserve existing user data.
+On startup this helper applies the saved Metro or Fluent style through the `data-ui` attribute. Metro is the default. Both styles retain the horizontal panorama and section scrolling. The media editor uses a segmented rating input in Metro and the WinUI on Web Rating component in Fluent. A shared range input provides half point adjustment in both styles. The WinUI component selects whole points.
 
 ### `setUIStyle(): void`
 Compatibility shim for older callers. It reapplies the Metro-only style and displays a short confirmation; there is no longer a style selector.

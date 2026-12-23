@@ -437,13 +437,14 @@
             z-index: 1200;
             display: flex;
             align-items: stretch;
-            transform: translate(100%, -50%);
+            transform: translate(calc(100% - 14px), -50%);
             transition: transform 0.4s var(--metro-easing);
         }
 
         .charms-bar.nudged {
-            transform: translate(calc(100% - 10px), -50%);
+            transform: translate(calc(100% - 14px), -50%);
         }
+        .charms-bar[hidden] { display: none; }
 
         .charms-bar.open {
             transform: translate(0, -50%);
@@ -456,9 +457,10 @@
         }
 
         .charms-nudge {
-            width: 10px;
+            width: 14px;
             border-right: 0;
             cursor: pointer;
+            background: var(--accent);
         }
 
         .charms-panel {
@@ -3248,8 +3250,8 @@
         }
         @media (max-width: 768px) {
             .panorama-container { padding-bottom: 56px; }
-            .charms-bar { top: auto; bottom: 56px; transform: translate(100%, 0); }
-            .charms-bar.nudged { transform: translate(calc(100% - 10px), 0); }
+            .charms-bar { top: auto; bottom: 56px; transform: translate(calc(100% - 14px), 0); }
+            .charms-bar.nudged { transform: translate(calc(100% - 14px), 0); }
             .charms-bar.open { transform: translate(0, 0); }
             .charms-tutorial { right: 12px; bottom: 70px; }
         }
@@ -3629,6 +3631,8 @@
         }
     </style>
     <link rel="stylesheet" href="css/metro.css">
+    <link rel="stylesheet" href="css/fluent.css">
+    <link rel="stylesheet" href="css/interface-fixes.css">
 </head>
 
 <body>
@@ -3729,9 +3733,18 @@
                             <div id="dropdown-sub" style="color:var(--text-dim); font-size:12px;">0 anime // 0 manga</div>
                         </div>
                     </div>
+                </div>
+                <a href="#" onclick="scrollToSection(1); closeDropdown(); return false;"><i class="fa-solid fa-user fa-fw"></i> profile</a>
+                <a href="#" onclick="scrollToSection(6); closeDropdown(); return false;"><i class="fa-solid fa-envelope fa-fw"></i> inbox</a>
+                <a href="#" onclick="scrollToSection(7); closeDropdown(); return false;"><i class="fa-solid fa-gear fa-fw"></i> settings</a>
+                <a href="#" onclick="logout(); return false;"><i class="fa-solid fa-power-off fa-fw"></i> sign out</a>
+            </div>
+        </div>
+    </div>
+
                     <aside class="charms-bar" id="charms-bar" aria-label="quick access">
                         <button class="charms-nudge" type="button" aria-label="open quick access" onclick="toggleCharmsBar()"></button>
-                        <div class="charms-panel">
+                        <div class="charms-panel" inert>
                             <button class="charms-close" type="button" aria-label="close quick access" onclick="closeCharmsBar()"><i class="fa-solid fa-xmark"></i></button>
                             <div class="charms-heading">quick access</div>
                             <div class="charms-actions">
@@ -3747,19 +3760,10 @@
                     </aside>
                     <aside class="charms-tutorial" id="charms-tutorial" hidden>
                         <strong>quick access</strong>
-                        <p style="color:var(--text-dim);margin:8px 0;">pull from the right edge, swipe diagonally up from the bottom, or press ctrl+alt+m.</p>
+                        <p style="color:var(--text-dim);margin:8px 0;">use the right edge handle, swipe up from the bottom, or press ctrl+option+m on Mac or ctrl+alt+m on Windows.</p>
                         <button class="metro-btn small" type="button" onclick="dismissCharmsTutorial()">got it</button>
                         <button class="metro-btn small" type="button" onclick="disableCharmsTutorial()">skip tutorial</button>
                     </aside>
-                </div>
-                <a href="#" onclick="scrollToSection(1); closeDropdown(); return false;"><i class="fa-solid fa-user fa-fw"></i> profile</a>
-                <a href="#" onclick="scrollToSection(6); closeDropdown(); return false;"><i class="fa-solid fa-envelope fa-fw"></i> inbox</a>
-                <a href="#" onclick="scrollToSection(7); closeDropdown(); return false;"><i class="fa-solid fa-gear fa-fw"></i> settings</a>
-                <a href="#" onclick="logout(); return false;"><i class="fa-solid fa-power-off fa-fw"></i> sign out</a>
-            </div>
-        </div>
-    </div>
-
     <div class="nav-arrows" id="main-arrows" style="display: none;">
         <button class="nav-arrow-btn" onclick="scrollPanorama(-1)"><i class="fa-solid fa-arrow-left"></i></button>
         <button class="home-btn" type="button" onclick="scrollToSection(0)" title="home" aria-label="Back to start"><i class="fa-solid fa-house"></i></button>
@@ -3784,10 +3788,13 @@
         <section class="header-section">
             <div class="content-scroll">
                 <div class="start-screen-toolbar">
+                    <details class="start-options">
+                    <summary aria-label="Start screen options"><i class="fa-solid fa-ellipsis"></i></summary>
                     <button class="metro-btn small" type="button" id="start-tile-edit-btn" onclick="toggleTileEditMode()">
                         <i class="fa-solid fa-pen"></i> edit tiles
                     </button>
                     <span id="start-tile-edit-help" class="start-tile-edit-help">drag to reorder tiles or manage tiles</span>
+                    </details>
                 </div>
                 <div class="start-screen-grid">
                     <div class="metro-tile-start tile wide profile-tile" data-role="live-tile" data-effect="slideUp" data-period="7200" data-live-tile="profile" data-tile-default="true" style="background-color: var(--surface);"
@@ -4010,6 +4017,8 @@
             <div class="content-scroll">
                 <div class="library-explorer" id="library-explorer" data-layout="grid">
                     <aside class="library-sidebar" aria-label="Library filters">
+                        <button class="library-filter-toggle metro-btn" type="button" aria-expanded="true" aria-controls="library-filter-controls" onclick="toggleLibraryFilters(this)"><i class="fa-solid fa-sliders"></i> filters <i class="fa-solid fa-chevron-down"></i></button>
+                        <div id="library-filter-controls" class="library-filter-controls">
                         <div class="library-sidebar-search"><label class="library-sidebar-heading" for="library-filter-search">Filter</label><input id="library-filter-search" type="search" placeholder="Search your lists" oninput="renderLibrary()"></div>
                         <div class="library-sidebar-lists"><h2 class="library-sidebar-heading">Lists</h2><nav class="library-list-nav" id="library-list-nav" aria-label="Anime and manga lists"></nav><button class="metro-btn library-list-manager-trigger" id="library-list-manager-trigger" type="button" onclick="openLibraryListManager()"><i class="fa-solid fa-sliders"></i> manage lists</button></div>
                         <div><label class="library-sidebar-heading" for="library-filter-format">Format</label><select id="library-filter-format" onchange="renderLibrary()"><option value="">Any format</option></select></div>
@@ -4018,6 +4027,7 @@
                         <div><label class="library-sidebar-heading" for="library-filter-country">Country</label><select id="library-filter-country" onchange="renderLibrary()"><option value="">Any country</option><option value="JP">Japan</option><option value="KR">South Korea</option><option value="CN">China</option><option value="TW">Taiwan</option></select></div>
                         <div><label class="library-sidebar-heading" for="library-filter-year">Year</label><input id="library-filter-year" type="number" min="1940" max="2100" placeholder="Any year" oninput="renderLibrary()"></div>
                         <div><label class="library-sidebar-heading" for="library-sort-select">Sort</label><select id="library-sort-select" onchange="renderLibrary()"><option value="added">Last added</option><option value="title">Title</option><option value="score">Score</option><option value="progress">Progress</option></select></div>
+                        </div>
                     </aside>
                     <main class="library-main">
                         <div class="library-toolbar">
@@ -4354,7 +4364,7 @@
                     </div>
                     <div class="wp-setting-item" role="button" tabindex="0" onclick="openSettingsView('about')">
                         <div class="wp-setting-title">about</div>
-                        <div class="wp-setting-sub">anilist metro v5 — amoled zune edition</div>
+                        <div class="wp-setting-sub">anilist metro v6.1 · metro and fluent</div>
                     </div>
                 </div>
 
@@ -4363,6 +4373,14 @@
                         settings</button>
 
                     <div id="settings-tab-theme" class="settings-subview">
+                        <div class="settings-item">
+                            <div class="settings-item-header">interface style</div>
+                            <div class="settings-item-sub">choose the look of your panorama</div>
+                            <select class="metro-select" id="ui-style-select" onchange="setUIStyle(this.value)">
+                                <option value="metro">metro</option>
+                                <option value="fluent">fluent</option>
+                            </select>
+                        </div>
                         <div class="settings-item">
                             <div class="settings-item-header">background</div>
                             <select class="metro-select" id="theme-select" onchange="setThemeMode(this.value)"
@@ -4410,6 +4428,14 @@
                             <div class="color-picker" id="theme-colors" style="display:none">
                                 <!-- Hidden but kept for logic compatibility if needed -->
                             </div>
+                            <div class="color-tabs" role="tablist" aria-label="Accent colors">
+                                <button type="button" role="tab" aria-selected="true" aria-controls="color-wheel-panel" onclick="showColorTab('wheel')">color wheel</button>
+                                <button type="button" role="tab" aria-selected="false" aria-controls="recent-colors" onclick="showColorTab('recent')">recent colors</button>
+                            </div>
+                            <div class="recent-colors" id="recent-colors" role="tabpanel" hidden>
+                                <div class="recent-color-list" id="recent-color-list"></div>
+                            </div>
+                            <div id="color-wheel-panel" role="tabpanel">
                             <!-- Color Wheel (from index.html) -->
                             <div class="color-wheel-wrap">
                                 <canvas id="color-wheel-canvas" width="200" height="200"></canvas>
@@ -4422,6 +4448,7 @@
                                 <div
                                     style="font-size:12px;color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">
                                     click square to apply</div>
+                            </div>
                             </div>
                             <div class="settings-item" style="margin-top: 24px;">
                                 <div class="settings-item-header">wallpaper</div>
@@ -4549,7 +4576,7 @@
                             </label>
                             <span class="toggle-label">enable charms bar</span>
                             <div class="settings-item-sub" style="margin-top:12px;">keyboard shortcut</div>
-                            <input class="metro-input" id="charms-shortcut-input" value="Ctrl+Shift+M" aria-label="charms keyboard shortcut" style="max-width:220px;">
+                            <input class="metro-input" id="charms-shortcut-input" value="Ctrl+Alt+M" aria-label="charms keyboard shortcut" style="max-width:220px;">
                             <button class="metro-btn small" type="button" onclick="saveCharmsShortcut()">save shortcut</button>
                         </div>
                         <div class="settings-item">
@@ -4661,7 +4688,7 @@
                         <div class="settings-item">
                             <div class="settings-item-header">anilist metro</div>
                             <p style="color:var(--text-dim); margin-top:10px; line-height:1.6; font-size:16px;">
-                                version 5.0 — amoled zune edition.<br><br>
+                                version 6.1 · metro and fluent.<br><br>
                                 redesigned to mimic the classic windows phone 7 and zune hd interfaces while providing
                                 social anime tracking.<br><br>
                                 <span style="font-size:13px;">powered by the <a href="https://anilist.co/api" target="_blank" style="color:var(--accent);">anilist api</a> &bull; fontawesome 6.4 &bull; open-source</span>
@@ -5177,10 +5204,14 @@
                     applySharedAnimeTile(media);
                     tiles.forEach(renderLiveTile);
                 }
-                const animeTile = tiles.find(tile => tile.dataset.liveTile === activeAnimeTileName);
-                const movingTiles = animeTile ? [animeTile] : tiles.slice(0, 1);
-                movingTiles.forEach(tile => tile.classList.add('live-flipped'));
-                window.setTimeout(() => movingTiles.forEach(tile => tile.classList.remove('live-flipped')), 1500);
+                // Stagger the slide so every visible tile can reveal its alternate face.
+                tiles.forEach((tile, index) => {
+                    window.setTimeout(() => {
+                        if (document.hidden || getCurrentSectionIndex() !== 0 || !tile.isConnected) return;
+                        tile.classList.add('live-flipped');
+                        window.setTimeout(() => tile.classList.remove('live-flipped'), 1400);
+                    }, Math.min(index * 220, 1100));
+                });
             }, 2800);
         }
         initLiveTiles();
@@ -5442,27 +5473,6 @@
             e.stopPropagation();
             suppressDragClick = false;
         }, true);
-        container.addEventListener('touchstart', event => {
-            const touch = event.touches[0];
-            if (!touch || event.target.closest('.content-scroll, input, select, textarea, button, a, canvas, iframe')) {
-                touchTracking = false;
-                return;
-            }
-            touchStartX = touch.clientX;
-            touchStartY = touch.clientY;
-            touchTracking = true;
-        }, { passive: true });
-        container.addEventListener('touchend', event => {
-            if (!touchTracking) return;
-            touchTracking = false;
-            const touch = event.changedTouches[0];
-            if (!touch) return;
-            const deltaX = touch.clientX - touchStartX;
-            const deltaY = touch.clientY - touchStartY;
-            if (Math.abs(deltaX) < 36 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
-            const current = getSectionIndexAtScroll();
-            scrollToSection(current + (deltaX < 0 ? 1 : -1));
-        }, { passive: true });
         container.addEventListener('wheel', (evt) => {
             if (Math.abs(evt.deltaX) > Math.abs(evt.deltaY)) return;
             if (evt.shiftKey && evt.deltaY !== 0) { evt.preventDefault(); container.scrollLeft += evt.deltaY * 2; }
@@ -5471,7 +5481,8 @@
         const ARROW_THROTTLE_MS = 300;
 
         document.addEventListener('keydown', (e) => {
-            if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+            if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey ||
+                document.activeElement.matches('input, select, textarea, [contenteditable="true"]')) return;
             if (e.key === 'Escape') { closeDetail(); return; }
 
             if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -5537,7 +5548,12 @@
             });
             scheduleVisibleSectionLoad(index);
             const navItem = navItems[index];
-            if (navItem && topNav) topNav.style.transform = `translateX(-${navItem.offsetLeft}px)`;
+            if (navItem && topNav) {
+                if (matchMedia('(max-width: 768px)').matches) {
+                    topNav.style.transform = '';
+                    topNav.scrollTo({ left: Math.max(0, navItem.offsetLeft - topNav.offsetLeft), behavior: 'smooth' });
+                } else topNav.style.transform = `translateX(-${navItem.offsetLeft}px)`;
+            }
         }
 
         container.addEventListener('scroll', () => {
@@ -5592,15 +5608,16 @@
             document.documentElement.style.setProperty('--accent-ink-muted', useDarkInk ? 'rgba(7,19,26,.76)' : 'rgba(255,255,255,.82)');
         }
 
-        // Keep the existing preference key for saved settings, but use Metro only.
-        function setUIStyle() {
+        function setUIStyle(style) {
+            localStorage.setItem('ui_style', style === 'fluent' ? 'fluent' : 'metro');
             applyUIStyle();
-            if (typeof showToast === 'function') showToast('metro ui is always enabled');
         }
 
         function applyUIStyle() {
-            localStorage.setItem('ui_style', 'metro');
-            document.documentElement.removeAttribute('data-ui');
+            const style = localStorage.getItem('ui_style') === 'fluent' ? 'fluent' : 'metro';
+            document.documentElement.dataset.ui = style;
+            const select = document.getElementById('ui-style-select');
+            if (select) select.value = style;
         }
         window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
             const currentMode = localStorage.getItem('theme_mode') || 'system';
@@ -5608,6 +5625,7 @@
         });
 
         function setAccentColor(color, toastMessage = 'accent updated') {
+            rememberAccentColor(color);
             document.documentElement.style.setProperty('--accent', color);
             document.documentElement.style.setProperty('--accent-rgb', hexToRgb(color));
             applyAccentContrast(color);
@@ -5617,6 +5635,56 @@
             const cd = document.getElementById('color-hex-display'); if (cd) cd.innerText = color;
             updateThemeSubtitle();
             showToast(toastMessage);
+        }
+
+        function readRecentColors() {
+            try {
+                const colors = JSON.parse(localStorage.getItem('metro_recent_colors') || '[]');
+                return Array.isArray(colors) ? colors.filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 12) : [];
+            } catch { return []; }
+        }
+
+        function renderRecentColors() {
+            const list = document.getElementById('recent-color-list');
+            if (!list) return;
+            list.replaceChildren();
+            const colors = readRecentColors();
+            if (!colors.length) { list.textContent = 'applied colors will appear here'; return; }
+            colors.forEach(color => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'recent-color-swatch';
+                button.style.backgroundColor = color;
+                button.title = color;
+                button.setAttribute('aria-label', `Apply accent ${color}`);
+                button.addEventListener('click', () => setAccentColor(color));
+                list.appendChild(button);
+            });
+        }
+
+        function showColorTab(tab) {
+            const recent = tab === 'recent';
+            document.getElementById('color-wheel-panel').hidden = recent;
+            document.getElementById('recent-colors').hidden = !recent;
+            document.querySelectorAll('.color-tabs [role="tab"]').forEach((button, index) => {
+                button.setAttribute('aria-selected', String(index === (recent ? 1 : 0)));
+            });
+            if (recent) renderRecentColors();
+        }
+
+        function rememberAccentColor(color) {
+            if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+            const normalized = color.toLowerCase();
+            const colors = [normalized, ...readRecentColors().filter(c => c.toLowerCase() !== normalized)].slice(0, 12);
+            localStorage.setItem('metro_recent_colors', JSON.stringify(colors));
+            renderRecentColors();
+        }
+
+        function toggleLibraryFilters(button, expanded = button.getAttribute('aria-expanded') !== 'true') {
+            const controls = document.getElementById('library-filter-controls');
+            if (!controls) return;
+            button.setAttribute('aria-expanded', String(expanded));
+            controls.hidden = !expanded;
         }
 
         function extractWallpaperAccent() {
@@ -5827,6 +5895,17 @@
         applyAccentContrast(savedTheme);
 
         document.addEventListener("DOMContentLoaded", () => {
+            renderRecentColors();
+            document.querySelector('.color-tabs')?.addEventListener('keydown', event => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const tabs = Array.from(document.querySelectorAll('.color-tabs [role="tab"]'));
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - tabs.indexOf(event.target);
+                tabs[next]?.focus();
+                showColorTab(next ? 'recent' : 'wheel');
+            });
+            const filterToggle = document.querySelector('.library-filter-toggle');
+            if (filterToggle) toggleLibraryFilters(filterToggle, !matchMedia('(max-width: 1100px), (max-height: 700px)').matches);
             initColorWheel();
             updateThemeSubtitle();
 
@@ -6074,7 +6153,9 @@
         function charmsShortcutMatches(event) {
             const key = event.code?.startsWith('Key') ? event.code.slice(3) :
                 event.code?.startsWith('Digit') ? event.code.slice(5) : String(event.key || '').toUpperCase();
-            return normalizeCharmsShortcut(`${event.ctrlKey ? 'CTRL+' : ''}${event.altKey ? 'ALT+' : ''}${event.shiftKey ? 'SHIFT+' : ''}${event.metaKey ? 'META+' : ''}${key}`) === charmsShortcut;
+            const pressed = normalizeCharmsShortcut(`${event.ctrlKey ? 'CTRL+' : ''}${event.altKey ? 'ALT+' : ''}${event.shiftKey ? 'SHIFT+' : ''}${event.metaKey ? 'META+' : ''}${key}`);
+            return pressed === charmsShortcut || (/Mac|iPhone|iPad/.test(navigator.platform) &&
+                charmsShortcut === 'CTRL+ALT+M' && pressed === 'ALT+META+M');
         }
 
         function openCharmsBar() {
@@ -6083,11 +6164,19 @@
             if (!bar) return;
             bar.classList.remove('nudged');
             bar.classList.add('open');
+            bar.querySelector('.charms-panel').inert = false;
+            bar.querySelector('.charms-nudge').setAttribute('aria-expanded', 'true');
             bar.querySelector('.charms-close')?.focus();
         }
 
         function closeCharmsBar() {
-            document.getElementById('charms-bar')?.classList.remove('open');
+            const bar = document.getElementById('charms-bar');
+            if (!bar) return;
+            const wasOpen = bar.classList.contains('open');
+            bar.classList.remove('open');
+            if (wasOpen && bar.contains(document.activeElement)) bar.querySelector('.charms-nudge')?.focus();
+            bar.querySelector('.charms-panel').inert = true;
+            bar.querySelector('.charms-nudge').setAttribute('aria-expanded', 'false');
         }
 
         function toggleCharmsBar() {
@@ -6123,6 +6212,8 @@
         function setCharmsEnabled(enabled) {
             charmsEnabled = Boolean(enabled);
             localStorage.setItem('charms_enabled', charmsEnabled ? 'true' : 'false');
+            const bar = document.getElementById('charms-bar');
+            if (bar) bar.hidden = !charmsEnabled;
             if (!charmsEnabled) {
                 closeCharmsBar();
                 document.getElementById('charms-bar')?.classList.remove('nudged');
@@ -6155,7 +6246,7 @@
             if (input) input.value = charmsShortcut;
             document.getElementById('charms-enabled-toggle')?.addEventListener('change', event => setCharmsEnabled(event.target.checked));
             document.addEventListener('keydown', event => {
-                if (charmsShortcutMatches(event)) {
+                if (charmsEnabled && !event.repeat && charmsShortcutMatches(event)) {
                     event.preventDefault();
                     toggleCharmsBar();
                 } else if (event.key === 'Escape') {
@@ -9159,7 +9250,7 @@
             const q = `query ($id:Int) {
         Media(id:$id) {
             id title { english romaji } coverImage { large } episodes chapters
-            mediaListEntry { id status score progress startedAt { year month day } completedAt { year month day } notes repeat private }
+            mediaListEntry { id status score(format:POINT_10_DECIMAL) progress startedAt { year month day } completedAt { year month day } notes repeat private }
         }
     }`;
             try {
@@ -9184,8 +9275,13 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">score (0-10)</label>
-                    <input class="editor-input" type="number" name="score" min="0" max="10" step="0.5" value="${entry.score || 0}">
+                    <label class="form-label" for="entry-score">rating</label>
+                    <div class="rating-control" data-rating="${Number(entry.score) || 0}" aria-describedby="rating-help">
+                        <div class="fluent-rating-host"></div>
+                        <input id="entry-score" type="range" name="score" min="0" max="10" step="0.5" value="${Number(entry.score) || 0}" oninput="updateRatingControl(this)">
+                        <output for="entry-score">${Number(entry.score) || 0} / 10</output>
+                    </div>
+                    <small id="rating-help" class="rating-help">Use the arrow keys for half points. Set to zero to clear the rating.</small>
                 </div>
                 <div class="form-group">
                     <label class="form-label">progress</label>
@@ -9208,7 +9304,39 @@
                     <button type="submit" class="metro-btn primary">save</button>
                 </div>
             </form>`;
+                updateRatingControl(content.querySelector('[name="score"]'));
+                if (document.documentElement.dataset.ui === 'fluent') mountEditorFluentRating(content);
             } catch (e) { content.innerHTML = '<div style="color:var(--text-dim);">error loading editor.</div>'; console.error(e); }
+        }
+
+        function updateRatingControl(input) {
+            if (!input) return;
+            const control = input.closest('.rating-control');
+            if (!control) return;
+            const value = Number(input.value);
+            control.style.setProperty('--rating-fill', `${value * 10}%`);
+            control.querySelector('output').textContent = `${value} / 10`;
+            input.setAttribute('aria-valuetext', `${value} out of 10`);
+            control.setFluentRating?.(value);
+        }
+
+        function mountEditorFluentRating(content) {
+            // The WinUI control selects whole points. The shared range preserves half points.
+            const control = content.querySelector('.rating-control');
+            const host = control?.querySelector('.fluent-rating-host');
+            const input = control?.querySelector('input');
+            if (!host || !input || host.dataset.mounted) return;
+            host.dataset.mounted = 'true';
+            import('./vendor/winuionweb/controls.js').then(({ mountFluentRating }) => {
+                if (!host.isConnected) return;
+                control.setFluentRating = mountFluentRating(host, Number(input.value), value => {
+                    input.value = String(value);
+                    updateRatingControl(input);
+                });
+            }).catch(error => {
+                delete host.dataset.mounted;
+                console.error('Fluent rating could not load', error);
+            });
         }
 
         function closeMediaEditor() {

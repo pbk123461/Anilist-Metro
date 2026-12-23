@@ -16,6 +16,12 @@ Traditional web applications rely on vertical scrolling pages with static sticky
 - Synchronizing the top navigation strip (`#main-nav`) and mobile bottom navigation with the active section index.
 - Throttling keyboard navigation to prevent rapid scrolling desynchronization.
 
+### Metro screen and scroll philosophy
+
+Treat the app as one continuous panorama rather than a stack of unrelated pages. The primary movement is horizontal between large, named section pivots; each section can then contain its own vertical content scroll. Keep the oversized section title and neighboring section context visible where the layout allows, and let the next section edge invite horizontal movement. Content inside a section should remain readable and operable without stealing horizontal gestures from the panorama. On touch devices, preserve native horizontal swiping and vertical scrolling in nested content areas. Avoid adding page-level vertical scroll or replacing section navigation with a conventional fixed-header route flow.
+
+The supplied Zune/Windows Phone reference illustrates this composition: a large panorama title, a compact pivot label, horizontally adjacent content, and a device-width viewport that reveals more canvas as the user pans. Use it as a structural cue while keeping modern responsive sizing and accessible controls.
+
 ---
 
 ## 2. Properties & State Variables
