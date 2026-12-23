@@ -3634,7 +3634,7 @@
     <link rel="stylesheet" href="css/metro.css">
     <link rel="stylesheet" href="css/fluent.css">
     <link rel="stylesheet" href="css/interface-fixes.css?v=7.1">
-    <link rel="stylesheet" href="css/experience.css?v=13">
+    <link rel="stylesheet" href="css/experience.css?v=17">
 </head>
 
 <body>
@@ -4331,7 +4331,7 @@
                     <div class="prog-list airing-tile-grid" id="airing-list">
                         <div style="color:var(--text-dim);">loading...</div>
                     </div>
-                    <div class="airing-timeline" id="airing-timeline" style="width:100%;">
+                    <div class="airing-timeline" id="airing-timeline">
                         <div class="airing-timeline-title"
                             style="font-size:1.2rem; font-weight:300; color:var(--accent); margin-bottom:15px; text-transform:lowercase;">
                             timeline</div>
@@ -4454,18 +4454,22 @@
                         </div>
 
                         <div class="settings-item">
-                            <div class="settings-item-header">accent color</div>
+                            <div class="settings-item-header">accent color <span id="accent-color-name">· cyan</span></div>
                             <div class="color-picker" id="theme-colors" style="display:none">
                                 <!-- Hidden but kept for logic compatibility if needed -->
                             </div>
                             <div class="color-tabs" role="tablist" aria-label="Accent colors">
-                                <button type="button" role="tab" aria-selected="true" aria-controls="color-wheel-panel" onclick="showColorTab('wheel')">color wheel</button>
-                                <button type="button" role="tab" aria-selected="false" aria-controls="recent-colors" onclick="showColorTab('recent')">recent colors</button>
+                                <button id="accent-tab-presets" type="button" role="tab" data-color-tab="presets" aria-selected="true" aria-controls="accent-presets" onclick="showColorTab('presets')">presets</button>
+                                <button id="accent-tab-recent" type="button" role="tab" data-color-tab="recent" aria-selected="false" aria-controls="recent-colors" onclick="showColorTab('recent')">recent colors</button>
+                                <button id="accent-tab-wheel" type="button" role="tab" data-color-tab="wheel" aria-selected="false" aria-controls="color-wheel-panel" onclick="showColorTab('wheel')">color wheel</button>
                             </div>
-                            <div class="recent-colors" id="recent-colors" role="tabpanel" hidden>
+                            <div class="accent-presets" id="accent-presets" role="tabpanel" aria-labelledby="accent-tab-presets">
+                                <div class="accent-preset-grid" id="accent-preset-grid"></div>
+                            </div>
+                            <div class="recent-colors" id="recent-colors" role="tabpanel" aria-labelledby="accent-tab-recent" hidden>
                                 <div class="recent-color-list" id="recent-color-list"></div>
                             </div>
-                            <div id="color-wheel-panel" role="tabpanel">
+                            <div id="color-wheel-panel" role="tabpanel" aria-labelledby="accent-tab-wheel" hidden>
                             <!-- Color Wheel (from index.html) -->
                             <div class="color-wheel-wrap">
                                 <canvas id="color-wheel-canvas" width="200" height="200"></canvas>
@@ -5153,7 +5157,7 @@
             const safeStatus = escapeHtml(status || '');
             const safeProgress = escapeHtml(progressStr || '');
             return `
-    <div class="tile flip-tile" onclick="openAdultAwareDetail(${id},'${type}',${!!isAdult})">
+    <div class="tile flip-tile trending-tile" onclick="openAdultAwareDetail(${id},'${type}',${!!isAdult})">
         <div class="flip-tile-inner">
             <div class="flip-tile-front">
                 <img src="${displayImage}" data-cover-src="${safeCover}" data-banner-src="${safeBanner}" alt="${safeTitle} artwork" loading="lazy" decoding="async" class="${blurClass}" ${adultData} onerror="this.onerror=null; this.src='https://s4.anilist.co/file/anilistcdn/media/placeholder_large.jpg';"/>
@@ -5168,6 +5172,31 @@
             </div>
         </div>
     </div>`;
+        }
+
+        function createRelatedWorkTile(media, detail) {
+            if (!media?.id) return '';
+            const id = Number(media.id);
+            const type = media.type === 'MANGA' ? 'MANGA' : 'ANIME';
+            const title = media.title?.english || media.title?.romaji || 'unknown';
+            const safeTitle = escapeHtml(title).toLowerCase();
+            const safeCover = escapeHtml(media.coverImage?.large || '');
+            const safeDetail = escapeHtml(detail || type.toLowerCase()).toLowerCase();
+            const score = media.averageScore ? `${media.averageScore}%` : '';
+            const isAdult = !!media.isAdult;
+            return `<button type="button" class="tile flip-tile trending-tile related-work-tile" data-media-id="${id}" onclick="openAdultAwareDetail(${id},'${type}',${isAdult})" aria-label="Open ${escapeHtml(title)}">
+                <span class="flip-tile-inner">
+                    <span class="flip-tile-front">
+                        ${safeCover ? `<img src="${safeCover}" alt="${safeTitle} artwork" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : '<span class="related-work-placeholder" aria-hidden="true"></span>'}
+                        <span class="tile-label">${safeTitle}</span>
+                    </span>
+                    <span class="flip-tile-back">
+                        <span class="tile-back-title"><span>${safeTitle}</span></span>
+                        <span class="related-work-meta">${safeDetail}</span>
+                        <span class="tile-back-rating"><i class="fa-solid fa-star"></i> ${score || 'n/a'}</span>
+                    </span>
+                </span>
+            </button>`;
         }
 
         let pendingTileFlip = null;
@@ -5187,10 +5216,23 @@
             if (windowEl && !windowEl.contains(event.relatedTarget)) windowEl.classList.remove('scrolling');
         });
         let hoveredTile = null;
+        const hoveredPosterTiles = [];
         let tileFlipIndex = 0;
         document.addEventListener('pointerover', event => {
             const tile = event.target.closest('.flip-tile, .metro-tile');
             if (!tile || (event.relatedTarget && tile.contains(event.relatedTarget))) return;
+            const posterScope = tile.closest('#trending-row, .related-media-grid');
+            if (posterScope && tile.classList.contains('flip-tile') && (posterScope.id === 'trending-row' || tile.classList.contains('related-work-tile'))) {
+                if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                const oldIndex = hoveredPosterTiles.indexOf(tile);
+                if (oldIndex >= 0) hoveredPosterTiles.splice(oldIndex, 1);
+                hoveredPosterTiles.push(tile);
+                while (hoveredPosterTiles.length > 2) hoveredPosterTiles.shift()?.classList.remove('flipped');
+                tile.dataset.flipStyle = 'turn';
+                tile.classList.add('flipped');
+                hoveredTile = tile;
+                return;
+            }
             if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             clearTimeout(pendingTileFlip);
             hoveredTile?.classList.remove('flipped');
@@ -5208,6 +5250,15 @@
         document.addEventListener('pointerout', event => {
             const tile = event.target.closest('.flip-tile, .metro-tile');
             if (!tile || (event.relatedTarget && tile.contains(event.relatedTarget))) return;
+            const posterScope = tile.closest('#trending-row, .related-media-grid');
+            if (posterScope && (posterScope.id === 'trending-row' || tile.classList.contains('related-work-tile'))) {
+                const nextPoster = event.relatedTarget?.closest?.('.trending-tile, .related-work-tile');
+                if (!nextPoster || !posterScope.contains(nextPoster)) {
+                    hoveredPosterTiles.splice(0).forEach(hovered => hovered.classList.remove('flipped'));
+                    if (hoveredTile === tile) hoveredTile = null;
+                }
+                return;
+            }
             clearTimeout(pendingTileFlip);
             tile.classList.remove('flipped');
             if (hoveredTile === tile) hoveredTile = null;
@@ -5765,13 +5816,46 @@
             if (currentMode === 'system') applyThemeMode('system');
         });
 
+        const ACCENT_PRESETS = [
+            { name: 'cyan', color: '#1ba1e2' }, { name: 'blue', color: '#214fee' }, { name: 'teal', color: '#26a69a' },
+            { name: 'green', color: '#107c10' }, { name: 'lime', color: '#a4c400' }, { name: 'leaf', color: '#60a917' },
+            { name: 'violet', color: '#6a00ff' }, { name: 'purple', color: '#aa00ff' }, { name: 'magenta', color: '#d80073' },
+            { name: 'pink', color: '#e671b8' }, { name: 'crimson', color: '#a20025' }, { name: 'red', color: '#e51400' },
+            { name: 'orange', color: '#fa6800' }, { name: 'gold', color: '#f0a30a' }, { name: 'yellow', color: '#e3c800' },
+            { name: 'steel', color: '#647687' }, { name: 'plum', color: '#76608a' }, { name: 'sage', color: '#6d8764' },
+            { name: 'umber', color: '#825a2c' }, { name: 'olive', color: '#827717' }
+        ];
+        function accentPresetName(color) {
+            return ACCENT_PRESETS.find(preset => preset.color.toLowerCase() === String(color || '').toLowerCase())?.name || 'custom';
+        }
+        function renderAccentPresets() {
+            const grid = document.getElementById('accent-preset-grid');
+            if (!grid) return;
+            const selected = (localStorage.getItem('metro_theme') || '#1ba1e2').toLowerCase();
+            grid.replaceChildren();
+            ACCENT_PRESETS.forEach(preset => {
+                const button = document.createElement('button');
+                const active = preset.color === selected;
+                button.type = 'button';
+                button.className = `accent-preset${active ? ' active' : ''}`;
+                button.style.setProperty('--preset-color', preset.color);
+                button.title = `${preset.name} accent`;
+                button.setAttribute('aria-label', `Use ${preset.name} accent`);
+                button.setAttribute('aria-pressed', String(active));
+                button.innerHTML = active ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : '';
+                button.addEventListener('click', () => setAccentColor(preset.color, `${preset.name} accent applied`));
+                grid.appendChild(button);
+            });
+        }
+
         function setAccentColor(color, toastMessage = 'accent updated') {
+            localStorage.setItem('metro_theme', color);
             rememberAccentColor(color);
             document.documentElement.style.setProperty('--accent', color);
             document.documentElement.style.setProperty('--accent-rgb', hexToRgb(color));
             applyAccentContrast(color);
-            localStorage.setItem('metro_theme', color);
             wheelPickedColor = color;
+            renderAccentPresets();
             const cb = document.getElementById('color-preview-box'); if (cb) cb.style.background = color;
             const cd = document.getElementById('color-hex-display'); if (cd) cd.innerText = color;
             updateThemeSubtitle();
@@ -5790,27 +5874,35 @@
             if (!list) return;
             list.replaceChildren();
             const colors = ['#1ba1e2', ...readRecentColors().filter(c => c.toLowerCase() !== '#1ba1e2')];
+            const selected = (localStorage.getItem('metro_theme') || '#1ba1e2').toLowerCase();
             if (!colors.length) { list.textContent = 'applied colors will appear here'; return; }
             colors.forEach(color => {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.className = 'recent-color-swatch';
+                button.className = `recent-color-swatch${color.toLowerCase() === selected ? ' active' : ''}`;
                 button.style.backgroundColor = color;
                 button.title = color === '#1ba1e2' ? 'default accent' : color;
                 button.setAttribute('aria-label', color === '#1ba1e2' ? 'Apply default accent' : `Apply accent ${color}`);
+                button.setAttribute('aria-pressed', String(color.toLowerCase() === selected));
                 button.addEventListener('click', () => setAccentColor(color));
                 list.appendChild(button);
             });
         }
 
         function showColorTab(tab) {
-            const recent = tab === 'recent';
-            document.getElementById('color-wheel-panel').hidden = recent;
-            document.getElementById('recent-colors').hidden = !recent;
-            document.querySelectorAll('.color-tabs [role="tab"]').forEach((button, index) => {
-                button.setAttribute('aria-selected', String(index === (recent ? 1 : 0)));
+            const active = ['presets', 'recent', 'wheel'].includes(tab) ? tab : 'presets';
+            const panels = { presets: 'accent-presets', recent: 'recent-colors', wheel: 'color-wheel-panel' };
+            Object.entries(panels).forEach(([name, id]) => {
+                const panel = document.getElementById(id);
+                if (panel) panel.hidden = name !== active;
             });
-            if (recent) renderRecentColors();
+            document.querySelectorAll('.color-tabs [role="tab"]').forEach(button => {
+                const selected = button.dataset.colorTab === active;
+                button.setAttribute('aria-selected', String(selected));
+                button.tabIndex = selected ? 0 : -1;
+            });
+            if (active === 'recent') renderRecentColors();
+            if (active === 'presets') renderAccentPresets();
         }
 
         function rememberAccentColor(color) {
@@ -5924,9 +6016,12 @@
 
         function updateThemeSubtitle() {
             const mode = localStorage.getItem('theme_mode') || 'system';
-            const name = localStorage.getItem('metro_theme_name') || 'cobalt';
+            const color = localStorage.getItem('metro_theme') || '#1ba1e2';
+            const name = accentPresetName(color);
             const sub = document.getElementById('st-theme-sub');
+            const accentName = document.getElementById('accent-color-name');
             if (sub) sub.innerText = `${mode}, ${name}`;
+            if (accentName) accentName.textContent = `· ${name}`;
         }
 
         function updateWallpaperPreview() {
@@ -6057,14 +6152,17 @@
         applyAccentContrast(savedTheme);
 
         document.addEventListener("DOMContentLoaded", () => {
+            renderAccentPresets();
             renderRecentColors();
+            showColorTab('presets');
             document.querySelector('.color-tabs')?.addEventListener('keydown', event => {
                 if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
                 event.preventDefault();
                 const tabs = Array.from(document.querySelectorAll('.color-tabs [role="tab"]'));
-                const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - tabs.indexOf(event.target);
+                const current = tabs.indexOf(event.target);
+                const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
                 tabs[next]?.focus();
-                showColorTab(next ? 'recent' : 'wheel');
+                showColorTab(tabs[next]?.dataset.colorTab || 'presets');
             });
             initLibraryFilters();
             initColorWheel();
@@ -7139,6 +7237,10 @@
         // TRENDING & CURRENTLY WATCHING
         // ==========================================
         async function loadTrending() {
+            const wRow = document.getElementById('watching-row');
+            if (wRow) wRow.innerHTML = isGuest || !currentUserId
+                ? loginRequiredMarkup('see your currently watching list', 'Sign in to show your personal anime progress here.')
+                : '<div class="watching-empty" role="status">loading currently watching...</div>';
             const adultFilter = showAdultContent ? '' : ',isAdult:false';
             const tq = `query { Page(page:1,perPage:24) { media(sort:TRENDING_DESC,type:ANIME${adultFilter}) { id title { english romaji } coverImage { large } description(asHtml:false) averageScore isAdult } } }`;
             const tRow = document.getElementById('trending-row');
@@ -7173,7 +7275,7 @@
                     <div class="flip-tile-back">
                         <div class="tile-back-title ${blurClass}" ${adultData}><span>${escapeHtml(title).toLowerCase()}</span></div>
                         <div class="${blurClass}" ${adultData} style="font-size:10px; color:var(--accent-ink-muted); line-height:1.4;">${desc.toLowerCase()}</div>
-                        <div style="margin-top:auto; font-size:16px; font-weight:400;"><i class="fa-solid fa-star"></i> ${score}</div>
+                        <div class="tile-back-rating"><i class="fa-solid fa-star"></i> ${score}</div>
                     </div>
                 </div>
             </div>`;
@@ -7182,47 +7284,52 @@
                 }
             } catch (e) { trendingFailed = true; tRow.innerHTML = '<div style="color:var(--text-dim);">could not load.</div>'; }
 
-            const wRow = document.getElementById('watching-row');
             if (isGuest || !currentUserId) { wRow.innerHTML = loginRequiredMarkup('see your currently watching list', 'Sign in to show your personal anime progress here.'); return !trendingFailed; }
-            const wq = `query ($userId:Int) { MediaListCollection(userId:$userId,type:ANIME,status:CURRENT) { lists { entries { media { id title { english romaji } coverImage { large } episodes } progress score(format:POINT_10) } } } }`;
+            const wq = `query ($userId:Int) { MediaListCollection(userId:$userId,type:ANIME,status:CURRENT) { lists { entries { status updatedAt media { id title { english romaji } coverImage { large } episodes } progress score(format:POINT_10) } } } }`;
             try {
                 const wdata = await fetchAPI(wq, { userId: currentUserId });
                 wRow.innerHTML = ''; wRow.classList.add('zoom-in');
-                if (!wdata || !wdata.MediaListCollection || !wdata.MediaListCollection.lists || !wdata.MediaListCollection.lists[0]) {
-                    wRow.innerHTML = '<div style="color:var(--text-dim);">not watching anything.</div>';
-                    return !trendingFailed;
-                }
-                const entries = wdata.MediaListCollection.lists[0]?.entries || [];
-                if (!entries.length) { wRow.innerHTML = '<div style="color:var(--text-dim);">not watching anything.</div>'; return !trendingFailed; }
-                const currentEntry = entries[0];
-                const currentTitle = currentEntry.media.title.english || currentEntry.media.title.romaji || 'currently watching';
-                updateLiveTile('library', {
+                const entries = (wdata?.MediaListCollection?.lists || [])
+                    .flatMap(list => list.entries || [])
+                    .filter(entry => entry?.media?.id && (!entry.status || entry.status === 'CURRENT'))
+                    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                const seenMediaIds = new Set();
+                const uniqueEntries = entries.filter(entry => {
+                    if (seenMediaIds.has(entry.media.id)) return false;
+                    seenMediaIds.add(entry.media.id);
+                    return true;
+                });
+                if (!uniqueEntries.length) { wRow.innerHTML = '<div class="watching-empty" role="status">not watching anything.</div>'; return !trendingFailed; }
+                const currentEntry = uniqueEntries[0];
+                const currentTitle = currentEntry.media.title?.english || currentEntry.media.title?.romaji || 'currently watching';
+                updateLiveTile('watching', {
                     heading: 'currently watching',
                     detail: `${currentTitle} · ep ${currentEntry.progress || 0}`,
                     image: currentEntry.media.coverImage?.large || ''
                 });
-                entries.forEach(e => {
-                    const title = e.media.title.english || e.media.title.romaji;
-                    const epCount = e.media.episodes || (e.media.chapters ? e.media.chapters + ' ch' : '?');
-                    const prog = `ep ${e.progress} / ${epCount}`;
+                uniqueEntries.forEach(e => {
+                    const title = e.media.title?.english || e.media.title?.romaji || 'unknown';
+                    const epCount = e.media.episodes || '?';
+                    const prog = `ep ${Number(e.progress) || 0} / ${epCount}`;
+                    const cover = e.media.coverImage?.large || '';
                     wRow.innerHTML += `
-            <div class="trending-tile tile flip-tile" onclick="openDetailById(${e.media.id},'ANIME')">
+            <button type="button" class="trending-tile tile flip-tile" aria-label="${escapeHtml(title)} · ${prog}" onclick="openDetailById(${Number(e.media.id)},'ANIME')">
                 <div class="flip-tile-inner">
                     <div class="flip-tile-front">
-                        <img src="${e.media.coverImage.large}" loading="lazy"/>
-                        <div class="tile-badge">${prog}</div>
-                        <div class="tile-label">${title.toLowerCase()}</div>
+                        ${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy"/>` : ''}
+                        <div class="tile-badge">${escapeHtml(prog)}</div>
+                        <div class="tile-label">${escapeHtml(title).toLowerCase()}</div>
                     </div>
                     <div class="flip-tile-back">
-                        <div class="tile-back-title">${title.substring(0, 20).toLowerCase()}</div>
-                        <div style="font-size:10px; color:var(--accent-ink-muted);">progress: ${prog}</div>
-                        <div style="margin-top:auto; font-size:16px;"><i class="fa-solid fa-star"></i> ${e.score || 'n/a'}</div>
+                        <div class="tile-back-title">${escapeHtml(title.substring(0, 60)).toLowerCase()}</div>
+                        <div style="font-size:10px; color:var(--accent-ink-muted);">progress: ${escapeHtml(prog)}</div>
+                        <div style="margin-top:auto; font-size:16px;"><i class="fa-solid fa-star"></i> ${Number(e.score) ? Number(e.score).toFixed(1) : 'n/a'}</div>
                     </div>
                 </div>
-            </div>`;
+            </button>`;
                 });
                 setTimeout(() => { wRow.classList.remove('zoom-in'); }, 300);
-            } catch (e) { wRow.innerHTML = '<div style="color:var(--text-dim);">could not load.</div>'; }
+            } catch (e) { console.error('could not load currently watching:', e); wRow.innerHTML = '<div class="watching-empty" role="status">could not load currently watching.</div>'; }
             return !trendingFailed;
         }
 
@@ -7343,7 +7450,7 @@
         Page(page:1,perPage:20) {
             airingSchedules(airingAt_greater:$airingAt_greater,airingAt_lesser:$airingAt_lesser,sort:TIME) {
                 id airingAt timeUntilAiring episode
-                media { id type title { english romaji } coverImage { large } }
+                media { id type title { english romaji } coverImage { large } averageScore }
             }
         }
     }`;
@@ -7365,20 +7472,23 @@
                     const nextTime = new Date(nextSchedule.airingAt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     nextLabel.innerText = `next: eps ${nextSchedule.episode} · ${formatMetroCountdown(nextSchedule.airingAt)}`;
                 }
-                schedules.forEach(schedule => {
+                schedules.forEach((schedule, index) => {
                     if (!schedule || !schedule.media) return;
                     const title = schedule.media.title?.english || schedule.media.title?.romaji || 'unknown';
                     const airingTime = new Date(schedule.airingAt * 1000);
                     const timeStr = airingTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    const timeUntil = formatMetroCountdown(schedule.airingAt);
-                    el.innerHTML += `<div class="airing-tile" onclick="openDetailById(${schedule.media.id}, '${schedule.media.type}')">
-                        <img src="${schedule.media.coverImage?.large || ''}" loading="lazy" onerror="this.style.display='none'"/>
+                    const isAired = schedule.airingAt * 1000 <= Date.now();
+                    const timeUntil = isAired ? 'aired' : formatMetroCountdown(schedule.airingAt);
+                    const score = schedule.media.averageScore ? `${schedule.media.averageScore}%` : 'n/a';
+                    const cover = schedule.media.coverImage?.large || '';
+                    el.innerHTML += `<button type="button" class="airing-tile airing-tone-${index % 6}" aria-label="${escapeHtml(title)}, episode ${Number(schedule.episode)}, ${timeStr}, ${timeUntil}" onclick="openDetailById(${Number(schedule.media.id)}, 'ANIME')">
+                        <span class="airing-tile-time-block"><span class="airing-tile-time">${timeStr}</span><span class="airing-tile-state">${timeUntil}</span></span>
+                        ${cover ? `<img class="airing-tile-poster" src="${escapeHtml(cover)}" alt="" loading="lazy" onerror="this.hidden=true"/>` : '<span class="airing-tile-poster airing-poster-empty" aria-hidden="true"></span>'}
                         <div class="airing-tile-content">
-                            <span class="airing-tile-time">${timeStr}</span>
-                            <div class="airing-tile-title">${title.toLowerCase()}</div>
-                            <div class="airing-tile-ep">episode ${schedule.episode} &bull; ${timeUntil}</div>
+                            <div class="airing-tile-meta"><span class="airing-tile-ep">ep ${Number(schedule.episode)}</span><span class="airing-tile-score">${score}</span></div>
+                            <span class="airing-tile-title">${escapeHtml(title).toLowerCase()}</span>
                         </div>
-                    </div>`;
+                    </button>`;
                 });
 
                 // Populate vertical timeline
@@ -7484,7 +7594,13 @@
                 else entries = entries.slice().sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
                 return { ...group, filteredEntries: entries };
             }).filter(group => group.filteredEntries.length || (!query && !genreQuery && (currentLibStatus === 'ALL' || group.isCustom)));
-            if (!viewGroups.length) { el.innerHTML = '<div class="library-empty">no matching entries found.</div>'; return; }
+            const hasAnyEntries = groups.some(group => (group.entries || []).length > 0);
+            if (!viewGroups.length) {
+                if (!hasAnyEntries && currentLibStatus === 'ALL' && !query && !genreQuery && !format && !mediaStatus && !country && !year) {
+                    el.innerHTML = `<section class="library-empty-state" aria-labelledby="library-empty-title"><i class="fa-regular fa-bookmark" aria-hidden="true"></i><h2 id="library-empty-title">nothing here</h2><p>Add anime or manga to start tracking, or connect your AniList username in settings.</p><button class="metro-btn" type="button" onclick="scrollToSection(0)">browse start</button></section>`;
+                } else el.innerHTML = '<div class="library-empty">no matching entries found.</div>';
+                return;
+            }
             const filtering = Boolean(query || genreQuery || format || mediaStatus || country || year);
             el.innerHTML = viewGroups.map((group, index) => {
                 const open = filtering || (currentLibStatus !== 'ALL') || index === 0;
@@ -8908,6 +9024,15 @@
             } catch (e) { showToast('error toggling like'); console.error(e); }
         }
 
+        function toggleMediaSynopsis(button) {
+            const description = document.getElementById(button?.getAttribute('aria-controls') || 'media-synopsis-text');
+            if (!description || !button) return;
+            const expanded = button.getAttribute('aria-expanded') === 'true';
+            button.setAttribute('aria-expanded', String(!expanded));
+            description.classList.toggle('expanded', !expanded);
+            button.innerHTML = expanded ? 'read more <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>' : 'show less <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>';
+        }
+
         async function openDetailById(id, type) {
             if (typeof id === 'string' && id.includes('anilist.co/')) {
                 const parts = id.split('/');
@@ -8923,7 +9048,7 @@
             content.innerHTML = '<div style="color:var(--text-dim); margin-top:20px;">loading...</div>'; panel.style.display = 'block';
             const q = `query ($id:Int) {
         Media(id:$id) {
-            id title { english romaji } coverImage { extraLarge large } bannerImage description(asHtml:true) format status episodes chapters averageScore isAdult genres startDate { year }
+            id title { english romaji } coverImage { extraLarge large } bannerImage description(asHtml:true) format status episodes chapters averageScore isAdult genres startDate { year } nextAiringEpisode { episode airingAt timeUntilAiring }
             trailer { id site thumbnail }
             relations { edges { relationType(version:2) node { id title { english romaji } type coverImage { large } } } }
             characters(sort: [ROLE, RELEVANCE, ID], perPage: 16) {
@@ -8964,7 +9089,18 @@
                 const title = m.title.english || m.title.romaji || 'Unknown';
                 const total = type === 'ANIME' ? m.episodes : m.chapters;
                 const year = m.startDate?.year || '';
-                const genresHtml = (m.genres || []).map(g => `<span class="zune-tag" style="cursor:pointer;" onclick="openGenreOverview('${g}', '${type}')">${g.toLowerCase()}</span>`).join('');
+                const genresHtml = (m.genres || []).map(g => `<button type="button" class="zune-tag media-detail-genre" onclick="openGenreOverview('${escapeHtml(g)}', '${type}')">${escapeHtml(g).toLowerCase()}</button>`).join('');
+                const formatLabel = (m.format || (type === 'ANIME' ? 'tv' : 'manga')).replace(/_/g, ' ').toLowerCase();
+                const statusLabel = (m.status || 'unknown').replace(/_/g, ' ').toLowerCase();
+                const scoreLabel = m.averageScore ? `${m.averageScore}%` : '—';
+                const countLabel = type === 'ANIME' ? `${m.episodes || '—'}` : `${m.chapters || '—'}`;
+                const nextEpisodeHtml = type === 'ANIME' && m.nextAiringEpisode ? (() => {
+                    const seconds = Math.max(0, Number(m.nextAiringEpisode.timeUntilAiring) || 0);
+                    const days = Math.floor(seconds / 86400);
+                    const hours = Math.floor((seconds % 86400) / 3600);
+                    const remaining = days ? `in ${days}d ${hours}h` : hours ? `in ${hours}h ${Math.floor((seconds % 3600) / 60)}m` : `in ${Math.max(1, Math.ceil(seconds / 60))}m`;
+                    return `<div class="media-next-airing"><strong>next episode · ep ${Number(m.nextAiringEpisode.episode)}</strong><span>${remaining}</span></div>`;
+                })() : '';
                 let trailerTileHtml = '';
                 if (m.trailer && m.trailer.site === 'youtube') {
                     const thumb = m.trailer.thumbnail || `https://img.youtube.com/vi/${m.trailer.id}/maxresdefault.jpg`;
@@ -8979,16 +9115,13 @@
                 let relationsHtml = '';
                 if (m.relations?.edges?.length) {
                     relationsHtml = m.relations.edges.slice(0, 4).map(r => {
-                        const rt = r.node.title.english || r.node.title.romaji;
-                        return `<div class="metro-tile" style="background: var(--surface);" onclick="openDetailById(${r.node.id},'${r.node.type}')">
-                    <div class="tile-bg" style="background-image: url('${r.node.coverImage.large}'); position:absolute; top:0; left:0; width:100%; height:100%; background-size:cover; opacity:0.3;"></div>
-                    <div class="metro-tile-title" style="font-size:16px; position:relative; z-index:2;">${rt.toLowerCase()}</div>
-                    <div class="metro-tile-subtitle" style="position:relative; z-index:2;">${r.relationType.replace(/_/g, ' ').toLowerCase()}</div>
-                </div>`;
+                        if (!r.node) return '';
+                        return createRelatedWorkTile(r.node, (r.relationType || 'related').replace(/_/g, ' ').toLowerCase());
                     }).join('');
                 }
                 let entryStatus = m.mediaListEntry?.status || '';
                 const currentProgress = m.mediaListEntry?.progress ?? 0;
+                const trackedLabel = m.mediaListEntry ? `${currentProgress}/${total || '?'}` : '—';
                 const progressTotal = total || '?';
                 const progressStepperHtml = !isGuest ? `
             <div class="progress-stepper">
@@ -9010,62 +9143,77 @@
                 <button class="metro-btn" style="margin-top: 15px;" onclick="openMediaEditor(${m.id}, '${type}')"><i class="fa-solid fa-edit"></i> edit entry</button>
             </div>` : '';
                 content.innerHTML = `
-            ${m.bannerImage ? `<div style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:url('${m.bannerImage}') center/cover; opacity:0.08; filter:blur(20px); z-index:-1;"></div>` : ''}
-            <div class="media-detail-layout" style="display:flex; flex-wrap:wrap; gap:30px; margin-top:50px;">
-                <div class="media-detail-cover" style="flex: 0 0 300px;">
-                    <img src="${m.coverImage.extraLarge}" alt="" style="width:100%; border:4px solid var(--surface-hover);">
-                    <div class="media-detail-mobile-heading">
-                        <h1>${escapeHtml(title.toLowerCase())}</h1>
-                        <div>${year} · ${escapeHtml((m.format || 'tv').toLowerCase())}</div>
-                        <div>${escapeHtml((m.status || '').replace(/_/g, ' ').toLowerCase())} · ${type === 'ANIME' ? (m.episodes || '?') + ' eps' : (m.chapters || '?') + ' ch'}</div>
-                        <div>score ${m.averageScore ? m.averageScore + '%' : 'n/a'}</div>
-                    </div>
-                    <div class="media-detail-list-controls">${listManagementHtml}</div>
-                </div>
-                <div class="media-detail-body" style="flex:1; min-width:300px;">
-                    <div class="media-detail-desktop-heading">
-                        <div style="font-size:4rem; font-weight:100; color:var(--accent); margin-bottom:10px; white-space:normal; line-height:1.1; letter-spacing:-1px;">${title.toLowerCase()}</div>
-                    <div style="font-size:24px; color:var(--text-dim); margin-bottom:20px;">
-                        ${year} // ${(m.format || 'tv').toLowerCase()} // ${(m.status || 'releasing').replace(/_/g, ' ').toLowerCase()} // ${type === 'ANIME' ? 'eps: ' + (m.episodes || '?') : 'ch: ' + (m.chapters || '?')} // score: ${m.averageScore ? m.averageScore + '%' : 'n/a'}
-                    </div>
-                    </div>
-                    <div class="media-detail-genres" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
-                        ${genresHtml}
-                        ${m.isAdult ? `<span class="zune-tag" style="border-color:var(--accent-red); color:var(--accent-red);">18+</span>` : ''}
-                    </div>
-                    <div class="media-synopsis">
-                        <div class="bio-copy media-description" id="media-synopsis-text" style="font-size:20px; font-weight:300; line-height:1.6; color:var(--text-main); margin-bottom:40px; max-width:900px;">${renderMediaDescription(m.description) || 'no description available.'}</div>
-                        <button class="metro-btn media-synopsis-toggle" type="button" aria-expanded="false" aria-controls="media-synopsis-text" onclick="toggleMediaSynopsis(this)">read more <i class="fa-solid fa-chevron-down"></i></button>
-                    </div>
-
-                    <h2 style="font-weight:200; color:var(--text-main); margin-bottom:15px; font-size:36px;">explore</h2>
-                    <div class="metro-hub" id="metro-hub-main">
-                        ${trailerTileHtml}
-                        ${type === 'ANIME' ? `<div class="metro-tile" style="background:var(--surface);" onclick="showSubview('streaming')">
-                            <div class="metro-tile-title"><i class="fa-solid fa-tv"></i> streaming services</div>
-                            <div class="metro-tile-subtitle">where to watch this anime</div>
-                        </div>` : ''}
-                        <div class="metro-tile" style="background:var(--surface);" onclick="showSubview('characters')">
-                            <div class="metro-tile-title"><i class="fa-solid fa-users"></i> characters</div>
-                            <div class="metro-tile-subtitle">${m.characters?.pageInfo?.total || 0} listed</div>
+            <div class="media-detail-view">
+                <div class="media-detail-hero" aria-hidden="true"></div>
+                <div class="media-detail-layout">
+                    <aside class="media-detail-cover">
+                        <img class="media-detail-cover-image" src="${escapeHtml(m.coverImage.extraLarge || m.coverImage.large || '')}" alt="${escapeHtml(title)} cover art" fetchpriority="high">
+                        <div class="media-detail-mobile-heading">
+                            <div class="media-detail-kicker"><span>${type === 'ANIME' ? 'tv' : 'manga'}</span><span>${escapeHtml(statusLabel)}</span>${year ? `<span>${year}</span>` : ''}</div>
+                            <h1>${escapeHtml(title.toLowerCase())}</h1>
+                            ${m.title.romaji && m.title.romaji !== title ? `<p>${escapeHtml(m.title.romaji)}</p>` : ''}
                         </div>
-                        <div class="metro-tile" style="background:var(--surface);" onclick="showSubview('staff')">
-                            <div class="metro-tile-title"><i class="fa-solid fa-pen-nib"></i> staff & cast</div>
-                            <div class="metro-tile-subtitle">${m.staff?.pageInfo?.total || 0} members</div>
+                        <div class="media-detail-list-controls">${listManagementHtml || `<button type="button" class="metro-btn primary media-detail-add" onclick="login()"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> add to library</button>`}</div>
+                    </aside>
+                    <main class="media-detail-body">
+                        <header class="media-detail-desktop-heading">
+                            <div class="media-detail-kicker"><span>${escapeHtml(formatLabel)}</span><span>${escapeHtml(statusLabel)}</span>${year ? `<span>${year}</span>` : ''}</div>
+                            <h1>${escapeHtml(title.toLowerCase())}</h1>
+                            ${m.title.romaji && m.title.romaji !== title ? `<p>${escapeHtml(m.title.romaji)}</p>` : ''}
+                        </header>
+                        <div class="media-detail-stats" aria-label="Media statistics">
+                            <div class="media-detail-stat"><strong>${scoreLabel}</strong><span>score</span></div>
+                            <div class="media-detail-stat"><strong>${countLabel}</strong><span>${type === 'ANIME' ? 'episodes' : 'chapters'}</span></div>
+                            <div class="media-detail-stat"><strong>${Number(m.popularity || 0).toLocaleString()}</strong><span>popular</span></div>
+                            <div class="media-detail-stat"><strong>${escapeHtml(trackedLabel)}</strong><span>tracked</span></div>
                         </div>
-                        <div class="metro-tile wide" style="background:var(--surface);" onclick="showSubview('reviews')">
-                            <div class="metro-tile-title"><i class="fa-solid fa-star"></i> reviews</div>
-                            <div class="metro-tile-subtitle">${m.reviews?.pageInfo?.total || 0} community reviews</div>
+                        ${nextEpisodeHtml}
+                        <div class="media-detail-genres">
+                            ${genresHtml}
+                            ${m.isAdult ? `<span class="zune-tag media-detail-adult">18+</span>` : ''}
                         </div>
-                        ${relationsHtml}
-                        <div class="metro-tile wide" style="background: var(--surface);" onclick="showSubview('info')">
-                            <div class="metro-tile-title"><i class="fa-solid fa-circle-info"></i> info</div>
-                            <div class="metro-tile-subtitle">studio, stats & details</div>
-                        </div>
-                    </div>
-                    <div class="metro-subview" id="subview-panel"></div>
+                        <section class="media-synopsis" aria-labelledby="media-synopsis-heading">
+                            <h2 class="media-section-heading" id="media-synopsis-heading">synopsis</h2>
+                            <div class="bio-copy media-description" id="media-synopsis-text">${renderMediaDescription(m.description) || 'no description available.'}</div>
+                            <button class="metro-btn media-synopsis-toggle" type="button" aria-expanded="false" aria-controls="media-synopsis-text" onclick="toggleMediaSynopsis(this)">read more <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                        </section>
+                        <section class="media-explore" aria-labelledby="media-explore-heading">
+                            <h2 class="media-section-heading" id="media-explore-heading">explore</h2>
+                            <div class="metro-hub" id="metro-hub-main">
+                                ${trailerTileHtml}
+                                ${type === 'ANIME' ? `<div class="metro-tile" style="background:var(--surface);" onclick="showSubview('streaming')">
+                                    <div class="metro-tile-title"><i class="fa-solid fa-tv"></i> streaming services</div>
+                                    <div class="metro-tile-subtitle">where to watch this anime</div>
+                                </div>` : ''}
+                                <div class="metro-tile" style="background:var(--surface);" onclick="showSubview('characters')">
+                                    <div class="metro-tile-title"><i class="fa-solid fa-users"></i> characters</div>
+                                    <div class="metro-tile-subtitle">${m.characters?.pageInfo?.total || 0} listed</div>
+                                </div>
+                                <div class="metro-tile" style="background:var(--surface);" onclick="showSubview('staff')">
+                                    <div class="metro-tile-title"><i class="fa-solid fa-pen-nib"></i> staff &amp; cast</div>
+                                    <div class="metro-tile-subtitle">${m.staff?.pageInfo?.total || 0} members</div>
+                                </div>
+                                <div class="metro-tile wide" style="background:var(--surface);" onclick="showSubview('reviews')">
+                                    <div class="metro-tile-title"><i class="fa-solid fa-star"></i> reviews</div>
+                                    <div class="metro-tile-subtitle">${m.reviews?.pageInfo?.total || 0} community reviews</div>
+                                </div>
+                                <div class="metro-tile wide" style="background:var(--surface);" onclick="showSubview('info')">
+                                    <div class="metro-tile-title"><i class="fa-solid fa-circle-info"></i> info</div>
+                                    <div class="metro-tile-subtitle">studio, stats &amp; details</div>
+                                </div>
+                            </div>
+                            ${relationsHtml ? `<section class="media-related-section" aria-labelledby="media-related-heading"><h2 class="media-section-heading" id="media-related-heading">related titles</h2><div class="related-media-grid">${relationsHtml}</div></section>` : ''}
+                            <div class="metro-subview" id="subview-panel"></div>
+                        </section>
+                    </main>
                 </div>
             </div>`;
+                const detailHero = content.querySelector('.media-detail-hero');
+                const detailHeroImage = m.bannerImage || m.coverImage.extraLarge || m.coverImage.large;
+                if (detailHero && detailHeroImage) detailHero.style.backgroundImage = `linear-gradient(180deg, rgba(0,0,0,.08), var(--bg) 92%), url("${detailHeroImage}")`;
+                const synopsisText = content.querySelector('#media-synopsis-text');
+                const synopsisToggle = content.querySelector('.media-synopsis-toggle');
+                if (synopsisText && synopsisToggle && synopsisText.scrollHeight <= 235) synopsisToggle.hidden = true;
             } catch (e) {
                 if (requestId !== activeDetailRequestSequence) return;
                 const message = e?.message || 'unknown api error';
@@ -9348,7 +9496,7 @@
             bloodType
             media(page: 1, perPage: 12, sort: POPULARITY_DESC) {
                 edges {
-                    node { id type title { english romaji } coverImage { large } }
+                    node { id type title { english romaji } coverImage { large } startDate { year } averageScore }
                     japanese: voiceActors(language: JAPANESE, sort: [RELEVANCE, ID]) { id name { full native } image { large } languageV2 }
                     english: voiceActors(language: ENGLISH, sort: [RELEVANCE, ID]) { id name { full native } image { large } languageV2 }
                 }
@@ -9408,10 +9556,7 @@
                 </div>
                 ${c.media?.edges?.length ? `<div class="panel" style="margin-top:20px;">
                     <h3 style="color:var(--accent); font-weight:200; margin-bottom:15px;">appearances</h3>
-                    <div class="tile-grid mini">${c.media.edges.map(edge => edge.node).filter(Boolean).map(m => `<div class="metro-tile" onclick="openDetailById(${m.id}, '${m.type}')">
-                        <img src="${escapeHtml(m.coverImage?.large || '')}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;">
-                        <div class="metro-tile-title" style="position:relative;z-index:2;">${escapeHtml(m.title?.english || m.title?.romaji || 'unknown').toLowerCase()}</div>
-                    </div>`).join('')}</div>
+                    <div class="related-media-grid">${c.media.edges.map(edge => edge.node).filter(Boolean).map(m => createRelatedWorkTile(m, `${m.type?.toLowerCase() || 'media'}${m.startDate?.year ? ` · ${m.startDate.year}` : ''}`)).join('')}</div>
                 </div>` : ''}
             </div>`;
             } catch (e) {
@@ -9439,7 +9584,7 @@
             dateOfBirth { year month day }
             bloodType
             staffMedia(page: 1, perPage: 24, sort: [POPULARITY_DESC, ID]) {
-                edges { staffRole node { id type title { english romaji } coverImage { large } startDate { year } } }
+                edges { staffRole node { id type title { english romaji } coverImage { large } startDate { year } averageScore } }
             }
             characters(page: 1, perPage: 24, sort: [FAVOURITES_DESC, ID]) {
                 edges { role node { id name { full } image { large } } }
@@ -9460,10 +9605,7 @@
                 const worksHtml = s.staffMedia?.edges?.length ? s.staffMedia.edges.map(edge => {
                     const work = edge.node;
                     if (!work) return '';
-                    return `<div class="char-card" role="button" tabindex="0" onclick="openDetailById(${work.id},'${work.type}')">
-                        <img src="${escapeHtml(work.coverImage?.large || '')}" class="char-img" alt="">
-                        <div class="char-info"><div class="char-name">${escapeHtml(work.title?.english || work.title?.romaji || 'unknown').toLowerCase()}</div><div class="char-role">${escapeHtml(edge.staffRole || 'production').toLowerCase()}${work.startDate?.year ? ` · ${work.startDate.year}` : ''}</div></div>
-                    </div>`;
+                    return createRelatedWorkTile(work, `${edge.staffRole || 'production'}${work.startDate?.year ? ` · ${work.startDate.year}` : ''}`);
                 }).join('') : '<div style="color:var(--text-dim);">no production works listed.</div>';
 
                 content.innerHTML = `
@@ -9491,7 +9633,7 @@
                     <h3 style="color:var(--accent); font-weight:200; margin-bottom:15px;">bio</h3>
                     <div class="bio-copy" style="font-size:16px; font-weight:300; line-height:1.8; color:var(--text-main); text-transform:lowercase;">${renderAniListDescription(s.description) || 'no bio available.'}</div>
                 </div>
-                <div class="panel" style="margin-bottom:20px;"><h3 style="color:var(--accent);font-weight:200;margin-bottom:15px;">production works</h3><div class="char-grid">${worksHtml}</div></div>
+                <div class="panel" style="margin-bottom:20px;"><h3 style="color:var(--accent);font-weight:200;margin-bottom:15px;">production works</h3><div class="related-media-grid">${worksHtml}</div></div>
                 <div class="panel"><h3 style="color:var(--accent);font-weight:200;margin-bottom:15px;">voice roles</h3><div class="char-grid">${rolesHtml}</div></div>
                 ${s.siteUrl ? `<a class="metro-btn" href="${escapeHtml(s.siteUrl)}" target="_blank" rel="noopener noreferrer" style="margin-top:20px;">open on anilist</a>` : ''}
                 ${!isGuest ? `<button class="metro-btn small" data-favourite="${s.isFavourite ? 'true' : 'false'}" onclick="toggleFavourite(${s.id},'STAFF',this)" style="margin-top:20px;">${s.isFavourite ? '♥ favourited' : '♡ favourite'}</button>` : ''}
@@ -10284,7 +10426,7 @@
             const detailRequest = activeDetailRequestSequence;
             content.innerHTML = '<div style="color:var(--text-dim);">loading staff...</div>'; panel.style.display = 'block';
             const q = `query($id:Int){Staff(id:$id){id name{full native}image{large}description(asHtml:true)languageV2 primaryOccupations gender dateOfBirth{year month day}dateOfDeath{year month day}age yearsActive homeTown bloodType favourites isFavourite siteUrl
-                staffMedia(page:1,perPage:24,sort:[START_DATE_DESC,ID]){edges{staffRole node{id type title{english romaji}coverImage{large}startDate{year}}}}
+                staffMedia(page:1,perPage:24,sort:[START_DATE_DESC,ID]){edges{staffRole node{id type title{english romaji}coverImage{large}startDate{year}averageScore}}}
                 characters(page:1,perPage:24,sort:[FAVOURITES_DESC,ID]){edges{role node{id name{full}image{large}}}}
             }}`;
             try {
@@ -10325,13 +10467,10 @@
                         if (!works.has(media.id)) works.set(media.id, {media, roles: new Set()});
                         if (edge.staffRole) works.get(media.id).roles.add(edge.staffRole);
                     });
-                    html += `<section class="panel staff-works"><h3>works</h3><div class="staff-works-grid">`;
+                    html += `<section class="panel staff-works"><h3>works</h3><div class="staff-works-grid related-media-grid">`;
                     works.forEach(({media: m, roles}) => {
-                        const title = m.title?.english || m.title?.romaji || 'unknown';
-                        html += `<button type="button" class="staff-work-card" onclick="openDetailById(${m.id},'${m.type}')">
-                            ${m.coverImage?.large ? `<img src="${escapeHtml(m.coverImage.large)}" alt="" loading="lazy">` : '<span class="staff-work-placeholder"></span>'}
-                            <span class="staff-work-copy"><strong>${escapeHtml(title).toLowerCase()}</strong>
-                            <small>${escapeHtml([...roles].join(' · ')).toLowerCase()}${m.startDate?.year ? ' · '+m.startDate.year : ''}</small></span></button>`;
+                        const detail = `${[...roles].join(' · ') || 'production'}${m.startDate?.year ? ` · ${m.startDate.year}` : ''}`;
+                        html += createRelatedWorkTile(m, detail);
                     });
                     html += '</div></section>';
                 }
@@ -10362,7 +10501,7 @@
             }
             const content = document.getElementById('detail-content');
             const detailRequest = activeDetailRequestSequence;
-            const q = `query($id:Int,$page:Int){Studio(id:$id){id name isAnimationStudio favourites isFavourite siteUrl media(page:$page,perPage:24,sort:[START_DATE_DESC,ID]){pageInfo{hasNextPage total}edges{isMainStudio node{id type title{english romaji}coverImage{large}startDate{year}}}}}}`;
+            const q = `query($id:Int,$page:Int){Studio(id:$id){id name isAnimationStudio favourites isFavourite siteUrl media(page:$page,perPage:24,sort:[START_DATE_DESC,ID]){pageInfo{hasNextPage total}edges{isMainStudio node{id type title{english romaji}coverImage{large}startDate{year}averageScore}}}}}`;
             try {
                 const d = await fetchAPI(q, { id: activeStudioDetailId, page });
                 if (detailRequest !== activeDetailRequestSequence) return;
@@ -10372,10 +10511,7 @@
                     const m = edge.node;
                     if (!m) return '';
                     const title = m.title?.english || m.title?.romaji || 'unknown';
-                    return `<button class="studio-work-card" type="button" onclick="openDetailById(${m.id},'${m.type}')" aria-label="Open ${escapeHtml(title)}">
-                        <img src="${escapeHtml(m.coverImage?.large || '')}" alt="${escapeHtml(title)} cover" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
-                        <span class="studio-work-caption"><span class="studio-work-title">${escapeHtml(title)}</span><span class="studio-work-subtitle">${edge.isMainStudio ? 'main studio' : 'producer'}${m.startDate?.year ? ` · ${m.startDate.year}` : ''}</span></span>
-                    </button>`;
+                    return createRelatedWorkTile(m, `${edge.isMainStudio ? 'main studio' : 'producer'}${m.startDate?.year ? ` · ${m.startDate.year}` : ''}`);
                 }).join('');
                 if (append) {
                     document.getElementById('studio-works-grid')?.insertAdjacentHTML('beforeend', works);
@@ -10405,7 +10541,7 @@
                             <div class="studio-preview-gallery" aria-label="Recent work covers">${previewImages || '<div class="library-empty">No cover art available</div>'}</div>
                         </div>
                         <section class="panel" style="margin-bottom:20px;"><h3 style="color:var(--accent);font-weight:500;margin-bottom:8px;">Studio details</h3><div>${s.isAnimationStudio ? 'Animation production studio' : 'Production company'} · ${s.media?.pageInfo?.total || (s.media?.edges?.length || 0)} works listed · ${s.media?.edges?.length || 0} shown</div></section>
-                        <section class="panel"><h3 style="color:var(--accent);font-weight:500;margin-bottom:15px;">Works and artwork</h3><div id="studio-works-grid" class="studio-work-grid">${works || '<div class="library-empty">No works listed.</div>'}</div>${s.media?.pageInfo?.hasNextPage ? '<button class="load-more-btn" id="studio-works-more" onclick="loadMoreStudioWorks()">load more works</button>' : ''}</section>
+                        <section class="panel"><h3 style="color:var(--accent);font-weight:500;margin-bottom:15px;">Works and artwork</h3><div id="studio-works-grid" class="studio-work-grid related-media-grid">${works || '<div class="library-empty">No works listed.</div>'}</div>${s.media?.pageInfo?.hasNextPage ? '<button class="load-more-btn" id="studio-works-more" onclick="loadMoreStudioWorks()">load more works</button>' : ''}</section>
                         ${!isGuest ? `<button class="metro-btn small" data-favourite="${s.isFavourite ? 'true' : 'false'}" onclick="toggleFavourite(${s.id},'STUDIO',this)" style="margin-top:20px;">${s.isFavourite ? '♥ favourited' : '♡ favourite'}</button>` : ''}
                     </div>`;
             } catch(e) {
