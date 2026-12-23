@@ -143,6 +143,7 @@
         const values = read(sizeKey); values[name] = size; localStorage.setItem(sizeKey, JSON.stringify(values));
         if (tile) {
             tile.classList.remove('small','medium','wide','large'); tile.classList.add(size);
+            tile.dataset.tileSize = size;
         }
         updateSizePreview(name, size);
         window.applyMetroTileImages?.(name);
@@ -195,7 +196,11 @@
         renderSizeControls();
         document.querySelectorAll('.metro-tile-start[data-live-tile]').forEach(tile => {
             const name = tile.dataset.liveTile;
-            if (sizes[name]) window.setStartTileSize(name, sizes[name]);
+            if (sizeNames.includes(sizes[name])) window.setStartTileSize(name, sizes[name]);
+            else {
+                const size = sizeNames.find(value => tile.classList.contains(value));
+                if (size) tile.dataset.tileSize = size;
+            }
         });
         Object.keys(defaultTiles).forEach(name => {
             const enabled = visibility[name] !== false;
