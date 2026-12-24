@@ -3634,7 +3634,7 @@
     <link rel="stylesheet" href="stable-v7/css/metro.css">
     <link rel="stylesheet" href="stable-v7/css/fluent.css">
     <link rel="stylesheet" href="stable-v7/css/interface-fixes.css?v=7.0">
-    <link rel="stylesheet" href="css/experience.css?v=17">
+    <link rel="stylesheet" href="css/experience.css?v=18">
 </head>
 
 <body>
@@ -3704,6 +3704,44 @@
             <button id="native-metro-share" class="metro-btn" type="button" onclick="nativeMetroShare()">share via device</button>
         </div>
         <p id="metro-share-status" role="status" aria-live="polite"></p>
+    </dialog>
+
+    <dialog id="metro-onboarding" class="metro-onboarding" aria-labelledby="metro-onboarding-title" aria-describedby="metro-onboarding-description">
+        <div class="metro-onboarding-header">
+            <span>first run setup</span>
+            <button class="metro-btn" type="button" aria-label="Skip setup" onclick="finishMetroOnboarding('skip')"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="metro-onboarding-body">
+            <section class="metro-onboarding-step" data-onboarding-step="0">
+                <h2 id="metro-onboarding-title" tabindex="-1">welcome to anilist metro</h2>
+                <p id="metro-onboarding-description">Set up the look you want, then sign in with AniList or browse public pages as a guest.</p>
+                <p>Choose your interface style and accent color in the next step. You can change them later in settings.</p>
+            </section>
+            <section class="metro-onboarding-step" data-onboarding-step="1" hidden>
+                <h2 tabindex="-1">choose your appearance</h2>
+                <p>Pick an interface and accent. Your choices apply right away.</p>
+                <div class="metro-onboarding-style-options" role="group" aria-label="Interface style">
+                    <button class="metro-btn" type="button" data-onboarding-style="metro" aria-pressed="true" onclick="setOnboardingStyle('metro')">metro</button>
+                    <button class="metro-btn" type="button" data-onboarding-style="fluent" aria-pressed="false" onclick="setOnboardingStyle('fluent')">fluent</button>
+                </div>
+                <p class="metro-onboarding-accent-label">accent color</p>
+                <div id="metro-onboarding-accent-grid" class="metro-onboarding-accent-grid" role="group" aria-label="Accent color presets"></div>
+            </section>
+            <section class="metro-onboarding-step" data-onboarding-step="2" hidden>
+                <h2 tabindex="-1">choose how to start</h2>
+                <p>Sign in through AniList to sync your lists, or continue as a guest to explore without an account.</p>
+                <div class="metro-onboarding-account-actions">
+                    <button class="metro-btn primary" type="button" onclick="finishMetroOnboarding('login')"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> sign in with anilist</button>
+                    <button class="metro-btn" type="button" onclick="finishMetroOnboarding('guest')"><i class="fa-solid fa-user-secret" aria-hidden="true"></i> continue as guest</button>
+                    <button class="metro-btn primary" id="metro-onboarding-finish" type="button" onclick="finishMetroOnboarding('finish')" hidden>finish setup</button>
+                </div>
+            </section>
+        </div>
+        <div class="metro-onboarding-footer">
+            <button class="metro-btn" id="metro-onboarding-back" type="button" onclick="moveMetroOnboarding(-1)" disabled>back</button>
+            <span class="metro-onboarding-progress" id="metro-onboarding-progress" aria-live="polite">step 1 of 3</span>
+            <button class="metro-btn primary" id="metro-onboarding-next" type="button" onclick="moveMetroOnboarding(1)">next</button>
+        </div>
     </dialog>
 
     <div id="media-editor-overlay">
@@ -4602,6 +4640,11 @@
 
                     <div id="settings-tab-app" class="settings-subview">
                         <div class="settings-item">
+                            <div class="settings-item-header">first-run setup</div>
+                            <div class="settings-item-sub">change the interface style and accent, or review sign-in options.</div>
+                            <button class="metro-btn" type="button" onclick="openMetroOnboarding(true)">open setup</button>
+                        </div>
+                        <div class="settings-item">
                             <div class="settings-item-header">charms quick access</div>
                             <div class="settings-item-sub">open quick access from your profile menu, keyboard shortcut, or mobile swipe.</div>
                             <label class="switch" for="charms-enabled-toggle" role="switch" tabindex="0" aria-checked="true">
@@ -5228,7 +5271,11 @@
                 if (oldIndex >= 0) hoveredPosterTiles.splice(oldIndex, 1);
                 hoveredPosterTiles.push(tile);
                 while (hoveredPosterTiles.length > 2) hoveredPosterTiles.shift()?.classList.remove('flipped');
-                tile.dataset.flipStyle = 'turn';
+                const rank = Number(tile.querySelector('.trending-rank')?.textContent.replace(/\D/g, ''));
+                const motionIndex = Number.isFinite(rank) && rank > 0
+                    ? rank - 1
+                    : Math.abs((Number(tile.dataset.mediaId || 0) * 2654435761) | 0);
+                tile.dataset.flipStyle = libraryFlipStyles[motionIndex % libraryFlipStyles.length];
                 tile.classList.add('flipped');
                 hoveredTile = tile;
                 return;
@@ -5861,6 +5908,95 @@
             updateThemeSubtitle();
             showToast(toastMessage);
         }
+
+        let metroOnboardingStep = 0;
+        const metroOnboardingKey = 'metro_onboarding_complete';
+        function renderMetroOnboardingAccents() {
+            const grid = document.getElementById('metro-onboarding-accent-grid');
+            if (!grid) return;
+            const selected = (localStorage.getItem('metro_theme') || '#1ba1e2').toLowerCase();
+            grid.replaceChildren();
+            ACCENT_PRESETS.forEach(preset => {
+                const button = document.createElement('button');
+                const active = preset.color.toLowerCase() === selected;
+                button.type = 'button';
+                button.className = 'metro-onboarding-accent';
+                button.style.backgroundColor = preset.color;
+                button.title = `${preset.name} accent`;
+                button.setAttribute('aria-label', `${preset.name} accent`);
+                button.setAttribute('aria-pressed', String(active));
+                button.innerHTML = active ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : '';
+                button.addEventListener('click', () => {
+                    setAccentColor(preset.color, `${preset.name} accent applied`);
+                    renderMetroOnboardingAccents();
+                });
+                grid.appendChild(button);
+            });
+        }
+        function setOnboardingStyle(style) {
+            localStorage.setItem('ui_style', style === 'fluent' ? 'fluent' : 'metro');
+            applyUIStyle();
+            document.querySelectorAll('[data-onboarding-style]').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.onboardingStyle === document.documentElement.dataset.ui));
+            });
+        }
+        function updateMetroOnboardingStep() {
+            const dialog = document.getElementById('metro-onboarding');
+            if (!dialog) return;
+            dialog.querySelectorAll('[data-onboarding-step]').forEach(section => {
+                section.hidden = Number(section.dataset.onboardingStep) !== metroOnboardingStep;
+            });
+            const back = document.getElementById('metro-onboarding-back');
+            const next = document.getElementById('metro-onboarding-next');
+            const progress = document.getElementById('metro-onboarding-progress');
+            if (back) back.disabled = metroOnboardingStep === 0;
+            if (next) next.hidden = metroOnboardingStep === 2;
+            if (progress) progress.textContent = `step ${metroOnboardingStep + 1} of 3`;
+            if (metroOnboardingStep === 1) renderMetroOnboardingAccents();
+            if (metroOnboardingStep === 2) {
+                const signedIn = Boolean(accessToken || localStorage.getItem('anilist_token'));
+                dialog.querySelector('.metro-onboarding-account-actions .primary')?.toggleAttribute('hidden', signedIn);
+                dialog.querySelector('.metro-onboarding-account-actions .metro-btn:not(.primary)')?.toggleAttribute('hidden', signedIn);
+                document.getElementById('metro-onboarding-finish')?.toggleAttribute('hidden', !signedIn);
+            }
+            const heading = dialog.querySelector(`[data-onboarding-step="${metroOnboardingStep}"] h2`);
+            if (heading) {
+                if (!heading.id) heading.id = `metro-onboarding-step-title-${metroOnboardingStep}`;
+                dialog.setAttribute('aria-labelledby', heading.id);
+                const description = heading.nextElementSibling;
+                if (description?.tagName === 'P') dialog.setAttribute('aria-describedby', description.id || (description.id = `metro-onboarding-step-description-${metroOnboardingStep}`));
+                heading.focus();
+            }
+        }
+        function openMetroOnboarding(force = false) {
+            const dialog = document.getElementById('metro-onboarding');
+            if (!dialog || (!force && localStorage.getItem(metroOnboardingKey) === 'true')) return;
+            metroOnboardingStep = 0;
+            document.querySelectorAll('[data-onboarding-style]').forEach(button => {
+                const savedStyle = localStorage.getItem('ui_style') === 'fluent' ? 'fluent' : 'metro';
+                button.setAttribute('aria-pressed', String(button.dataset.onboardingStyle === savedStyle));
+            });
+            if (!dialog.open) dialog.showModal();
+            updateMetroOnboardingStep();
+            dialog.oncancel = event => {
+                event.preventDefault();
+                finishMetroOnboarding('skip');
+            };
+        }
+        function moveMetroOnboarding(direction) {
+            metroOnboardingStep = Math.max(0, Math.min(2, metroOnboardingStep + direction));
+            updateMetroOnboardingStep();
+        }
+        function finishMetroOnboarding(choice = 'skip') {
+            localStorage.setItem(metroOnboardingKey, 'true');
+            const dialog = document.getElementById('metro-onboarding');
+            if (dialog?.open) dialog.close();
+            if (choice === 'login') login();
+            else if (choice === 'guest') guestMode();
+        }
+        const initializeMetroOnboarding = () => { applyUIStyle(); openMetroOnboarding(); };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeMetroOnboarding, { once: true });
+        else initializeMetroOnboarding();
 
         function readRecentColors() {
             try {
