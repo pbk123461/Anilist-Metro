@@ -126,7 +126,7 @@ function initMetroComponents() {
     });
 
     document.addEventListener('click', event => {
-        const target = event.target.closest('.metro-btn, .metro-tile, .metro-tile-start, .browse-media-card, .charms-action');
+        const target = event.target.closest('button:not([data-ripple="off"]), .metro-btn, .metro-tile, .metro-tile-start, .tile.flip-tile, .browse-media-card, .charms-action, .library-group > summary, .favorite-strip-tile, .timeline-item, .char-card, .status-btn, .pivot-item, .filter-chip, .mts-btn, .feed-tab, .inbox-item, .color-swatch, .wp-setting-item');
         if (!target || target.disabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const rect = target.getBoundingClientRect();
         if (!rect.width || !rect.height) return;

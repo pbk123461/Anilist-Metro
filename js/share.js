@@ -30,7 +30,17 @@ function metroShareUrl(target) {
 
 async function anilistShareUrl(target) {
     if (target.type === 'browse') {
-        return target.id === 'top100' ? 'https://anilist.co/search/anime?sort=SCORE_DESC' : '';
+        const browseUrls = {
+            popular: 'https://anilist.co/search/anime?sort=POPULARITY_DESC',
+            upcoming: 'https://anilist.co/search/anime?status=NOT_YET_RELEASED&sort=POPULARITY_DESC',
+            top100: 'https://anilist.co/search/anime?sort=SCORE_DESC',
+            newreleases: 'https://anilist.co/search/anime?sort=START_DATE_DESC',
+            seasonal: 'https://anilist.co/search/anime',
+            studio: 'https://anilist.co/search/anime',
+            trending: 'https://anilist.co/search/anime?sort=TRENDING_DESC',
+            watching: 'https://anilist.co/search/anime'
+        };
+        return browseUrls[target.id] || 'https://anilist.co/search/anime';
     }
     if (target.type === 'user' || target.type === 'user-list') {
         let name = metroUserNames.get(String(target.id)) || String(target.id);

@@ -354,8 +354,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let rotation = 0;
     let scrollTimer;
     function chooseMotion(tile) {
-        const options = motions.filter(motion => motion !== tile.dataset.motion);
-        tile.dataset.motion = options[Math.floor(Math.random() * options.length)];
+        if (motions.includes(tile.dataset.motion)) return;
+        tile.dataset.motion = motions[Math.floor(Math.random() * motions.length)];
     }
     function visibleStartTiles() {
         const app = document.getElementById('app-container');
@@ -471,6 +471,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 event.preventDefault();
                 items[0].focus();
             }
+        } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+            const items = [...bar.querySelectorAll('.charms-actions .charms-action:not(:disabled)')];
+            const index = items.indexOf(document.activeElement);
+            if (index < 0 || !items.length) return;
+            event.preventDefault();
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+                : (index + (event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+            items[next].focus();
         }
     }, true);
 });

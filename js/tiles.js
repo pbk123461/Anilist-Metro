@@ -13,7 +13,7 @@
     const defaultOrder = Object.keys(defaultTiles);
     const optionalTiles = {
         airing: { className: 'medium', color: '#e3a21a', icon: 'fa-calendar-days', label: 'airing today', action: "scrollToSection(5)" },
-        watching: { className: 'medium', color: '#008287', icon: 'fa-play', label: 'currently watching', action: "scrollToSection(2)" },
+        watching: { className: 'medium', color: '#008287', icon: 'fa-play', label: 'currently watching', action: "scrollToSection(4)" },
         'quick-search': { className: 'medium', color: '#76608a', icon: 'fa-magnifying-glass', label: 'quick search', action: "scrollToSection(4); document.querySelector('.quick-search-input')?.focus()" },
         random: { className: 'medium', color: '#fa6800', icon: 'fa-shuffle', label: 'random anime', action: 'openRandomAnime()' },
         unread: { className: 'medium', color: '#d80073', icon: 'fa-envelope', label: 'unread notifications', action: 'scrollToSection(6)' },

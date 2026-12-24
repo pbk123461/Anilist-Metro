@@ -18,14 +18,21 @@ AniList Metro is a browser-based open-source anime and manga tracker with a Wind
 
 Open the demo and choose **Guest Mode** to browse without an AniList account. Sign in to sync your anime and manga lists with AniList.
 
-`index.html` launches the stable experience. `index_beta.html` opens the experimental version. `index_v2.html` remains available as a stable entry, and `index-legacy.html` preserves the legacy source implementation. The interface follows the Metro panorama model: users move horizontally between oversized section pivots, then scroll vertically within each section's content area. New screens should preserve that continuous canvas instead of becoming conventional standalone pages.
+`index.html` launches the stable experience. `index_beta.html` opens the experimental version. `index_v2.html` remains available as a stable entry, and `index-legacy.html` preserves the legacy source implementation. The desktop interface follows the Metro panorama model: move horizontally between sections, then scroll vertically through each section.
+
+On phones, the app uses a single-column panorama with a bottom navigation bar. Start tiles and search results resize to the available width; filter rows and content rails can scroll horizontally where they need more room. Detail pages and profile lists stack their controls to avoid clipping. Mobile-specific layout rules live in `css/experience.css` so they do not change the desktop layout.
+
+First-run setup appears after AniList confirms a sign-in. It lets you choose the Metro or Fluent presentation and an accent preset, and can be skipped. A guest can still open public pages without completing setup.
 
 ## Features
 
 - Browse seasonal anime, search anime and manga, and view airing schedules.
 - Track progress in your AniList library when signed in.
 - Explore community activity and media details.
+- Filter Discover by genres or media tags, and open related titles from detail pages.
+- Share supported pages with separate AniList Metro and AniList links.
 - Customize the theme, wallpaper, and sound effects.
+- Use Quick Access with the keyboard, including arrow keys and Home/End.
 
 ## Run locally
 
@@ -50,7 +57,7 @@ Then visit [http://localhost:8000](http://localhost:8000).
 
 ## Development notes
 
-The app depends on AniList's public GraphQL API. Metro UI assets are kept in the repository; the page also loads Font Awesome and date-fns from CDNs. Need to polish this project as it is still riddled with minor inconveniences and bugs
+The app depends on AniList's public GraphQL API. Metro UI assets are kept in the repository; the page also loads Font Awesome and date-fns from CDNs. There is no build step or automated test suite. For UI changes, serve the project locally and inspect the relevant guest and signed-in flows at desktop and phone widths. Keep mobile-only layout changes inside mobile media queries, and check both panorama navigation and bottom navigation on a phone-sized viewport.
 
 ## Credits
 
